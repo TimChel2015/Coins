@@ -915,3 +915,27 @@ friendsButton.onclick = function () {
 
     document.querySelector("#friendLink").value = link;
 };
+const friendRoom = new URLSearchParams(
+    window.location.hash.substring(1)
+).get("room");
+
+if (friendRoom) {
+    dialog(
+        "info",
+        "🎮 Приглашение в игру",
+        "Твой друг приглашает тебя сыграть!<br><br>" +
+        "Хочешь присоединиться?",
+        ["✅ Принять", () => {
+            dialog(
+                "info",
+                "Приглашение принято!",
+                "Ожидание подключения друга...",
+                home
+            );
+        }],
+        ["❌ Отклонить", () => {
+            history.replaceState(null, "", location.pathname);
+            show("menu");
+        }]
+    );
+}
