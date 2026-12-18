@@ -427,3 +427,52 @@ article:has(.palettes) p { margin:1cqw 0; }
 }
 
 
+#account {
+  position:absolute; top:2cqw; left:2cqw; display:flex; align-items:center;
+  gap:.7em; max-width:36%; padding:.55em 1em; font-size:1.8cqw;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#account svg {width:1.3em; height:1.3em; flex-shrink:0}
+#account span {overflow:hidden;text-overflow:ellipsis}
+.accountForm { display:grid; gap:.7em; width:min(70vw,370px); margin:1em auto; text-align:left; }
+.accountForm input { width:100%; border:2px solid #77dfff; border-radius:12px; font:600 max(16px,1em) Arial; padding:.55em; color:#13377a; }
+#accountNotice { display:block; max-width:42em; font-size:.85em; color:#ffe987; }
+#actions button:disabled { opacity:.65 }
+#linkNote {display:block;font-size:.85em;margin:.5em 0}
+@media (orientation:portrait) and (max-width:1100px){
+  body,body:has(#menu:not([hidden])),body:has(#pad:not([hidden])) {padding:0;margin:0;overflow:hidden}
+  main {width:100vw;height:100dvh;aspect-ratio:auto;border-radius:0;overflow:hidden}
+  canvas {border-radius:0}
+  #account {top:max(3vw,env(safe-area-inset-top));left:3vw;max-width:60%;font-size:4vw;min-height:44px}
+  nav {top:max(3vw,env(safe-area-inset-top));right:2vw;gap:1.4vw}
+  nav button {width:11vw;height:11vw;min-height:40px;min-width:40px;font-size:5.4vw}
+  #menu {inset:0;height:100%;justify-content:center;gap:3vh;padding:8vh 3vw 0}
+  #menu .modes {display:grid;width:82%;gap:2.2vh}
+  #menu .modes .play {font-size:5.6vw;padding:1.65vh 2vw}
+  #menu button:not(.play) {font-size:3.6vw;padding:1.55vh 2.2vw}
+  #hud, #hud.dual {top:max(3vw,env(safe-area-inset-top));width:72vw;left:1vw;gap:.7vw}
+  #hud .pill, #hud.dual .pill {font-size:3.7vw;min-width:0;padding:1.4vw 2vw}
+  #hud.dual #points,#hud.dual #life {font-size:3.3vw;width:27vw;padding:1vw .5vw}
+  #hud.dual #level {font-size:3vw}
+  #pad {top:auto;bottom:env(safe-area-inset-bottom);padding:1.5vw;gap:1vw;background:#07386b}
+  #pad span {padding:2.4vh 0;font-size:4vw;border-radius:3.5vw}
+  main:has(#pad:not([hidden])) canvas {height:calc(100% - 5vh - 8vw - env(safe-area-inset-bottom))}
+  #modal {overflow:auto;justify-content:flex-start}
+  article {margin:auto;flex-shrink:0}
+  .roomField {margin-bottom:-.6em}
+}
+@media (orientation:landscape) and (any-pointer:coarse){
+  main {width:100vw;height:100dvh;aspect-ratio:auto}
+  #account {font-size:2cqw}
+}
+
+@media (orientation:landscape) and (any-pointer:coarse) {
+  #menu { padding-top:13dvh;gap:2.5dvh; }
+  #menu .modes .play {padding:1.6dvh 2.8dvh;font-size:4.2dvh}
+  #menu button:not(.play) {padding:1.3dvh 3dvh;font-size:3.7dvh}
+  #modal { z-index:4 }
+}
+@media (orientation:portrait) and (max-width:1100px) {
+  #menu .modes { max-width:64dvh }
+  #menu .modes .play { font-size:min(5.6vw,4dvh);padding:min(1.65vh,3vw) 2vw }
+}

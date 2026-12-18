@@ -337,6 +337,7 @@ class Player {
 let players = []
 
 function loadedBasket(pos, side) {
+  c.save(); c.translate(0,-566)
   basket(pos, 566)
   const slots = [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [-.5, 1], [.5, 1], [-1.5, 1], [1.5, 1], [0, 2], [-1, 2], [1, 2], [-.5, 3], [.5, 3], [0, 4]]
   players[side].loot.forEach((k, i) => {
@@ -344,22 +345,88 @@ function loadedBasket(pos, side) {
     at(pos + col*16, 549-row*10, .41, () => sprite(k), col*.18)
   })
   if(players[side].loot.length)at(pos, 551, 1, () => path('M-49 1 Q0 24 49 1', 'transparent', '#ffc04d', 4))
+  c.restore()
 }
 let mode = 'menu', time = 0, items = [], fx = [], keys = {}
 let audio, on = true, best = [], saved = true, ages = {}
-try {
-  const previous = JSON.parse(localStorage.treasureIslandV1 || '[]')
-  best = uniqueRecords(previous)
-  const history = JSON.parse(localStorage.treasureAgesV1 || '{}')
-  for (const [coins, level] of best) {
-    const entry = history?.[coins]
-    if (entry && entry.level === level && [entry.games, entry.levels].every(n => Number.isSafeInteger(n) && n >= 0)) {
-      ages[coins] = entry
-    }
-  }
-  if (JSON.stringify(best) !== JSON.stringify(previous)) storeRecords()
-} catch {
+let profile = null
+const accountButton = $('#account')
+function recordKey(base) {
+  return profile ? base + ':' + profile.id : base
 }
+function switchProfile(next) {
+  profile = next
+  $('#accountName').textContent = next ? next.name : 'Аккаунт'
+  loadRecords()
+  show('menu')
+}
+function accountMenu() {
+  if (profile) {
+    dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br>Профиль хранится в этом браузере.',
+      ['Мои рекорды',()=>$('#records').onclick()], ['Выйти',()=>switchProfile(null)], home)
+    $('#profileTitle').textContent = profile.name
+    return
+  }
+  dialog('info','Аккаунт','Создай свой профиль для личных рекордов.<br>Он доступен только в этом браузере.',
+    ['Войти',()=>profileForm(false)],['Создать аккаунт',()=>profileForm(true)],home)
+}
+accountButton.onclick = accountMenu
+function profileForm(create) {
+  dialog('info',create?'Создать аккаунт':'Войти',
+    '<span class="accountForm"><label>Никнейм<input id="playerName" maxlength="16" autocomplete="off" placeholder="От 2 до 16 символов"></label>'+
+    '<label>PIN-код<input id="playerPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="От 4 до 8 цифр"></label></span>'+
+    '<span id="accountNotice" role="status">Только для этой игры и этого браузера.</span>',
+    [create?'Создать':'Войти',()=>authenticate(create)], ['Назад',accountMenu],home)
+  $('#playerPin').onkeydown = e=>{
+    if(e.key==='Enter'&&!e.repeat)authenticate(create)
+  }
+  $('#playerName').onkeydown = e=>{if(e.key==='Enter')$('#playerPin').focus()}
+}
+async function pinHash(pin,salt) {
+  const key = await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits'])
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:new Uint8Array(salt)},key,256)
+  return Array.from(new Uint8Array(bits)).join('-')
+}
+async function authenticate(create) {
+  const notice = $('#accountNotice'), button = $('#actions').firstElementChild
+  if(button.disabled)return
+  const name = $('#playerName').value.trim().normalize('NFC')
+  const pin = $('#playerPin').value
+  if (name.length<2||name.length>16) {notice.textContent='Никнейм должен содержать от 2 до 16 символов.';return}
+  if(!/^[0-9]{4,8}$/.test(pin)){notice.textContent='Введи от 4 до 8 цифр.';return}
+  const key='coinsProfile:v1:'+name.toLowerCase()
+  button.disabled=true
+  notice.textContent='Секунду…'
+  try {
+    const existing=JSON.parse(localStorage.getItem(key)||'null')
+    if(create&&existing){notice.textContent='Такой ник уже есть. Войди или выбери другой.';return}
+    if(!create&&!existing){notice.textContent='В этом браузере нет такого профиля.';return}
+    const salt=existing?.salt || Array.from(crypto.getRandomValues(new Uint8Array(16)))
+    const hash=await pinHash(pin,salt)
+    if(!notice.isConnected || mode!=='info')return
+    if(existing&&hash!==existing.hash){notice.textContent='Неверный PIN-код.';return}
+    const entry=existing || {name,id:salt.join('-'),hash,salt}
+    if(create) localStorage.setItem(key,JSON.stringify(entry))
+    $('#playerPin').value=''
+    switchProfile({name:entry.name,id:entry.id})
+    $('#modal p').replaceChildren()
+  }catch {notice.textContent='Открой игру по HTTPS и разреши хранение данных сайта.'}
+  finally {button.disabled=false}
+}
+function loadRecords() {
+  best=[]
+  ages={}
+  saved=true
+  try {
+    best=uniqueRecords(JSON.parse(localStorage[recordKey('treasureIslandV1')] || '[]'))
+    const history=JSON.parse(localStorage[recordKey('treasureAgesV1')] || '{}')
+    for(const [score, level] of best) {
+      const entry=history?.[score]
+      if(entry && entry.level===level && [entry.games,entry.levels].every(v=>Number.isSafeInteger(v)&&v>=0)) ages[score]=entry
+    }
+  } catch { saved=false }
+}
+loadRecords()
 
 function unlock() {
   try {
@@ -446,6 +513,7 @@ function show(m) {
   $('#pad').className = dual ? 'dual' : ''
   if (m === 'play') last = performance.now()
   mode = m;
+  accountButton.hidden = m !== 'menu'
   $('#menu').hidden = m != 'menu';
   $('#modal').hidden = ['menu', 'play'].includes(m);
   $('#hud').hidden = !['play', 'pause'].includes(m);
@@ -496,14 +564,16 @@ function saveSoloScore() {
 
 function storeRecords() {
   try {
-    localStorage.treasureIslandV1 = JSON.stringify(best)
-    localStorage.treasureAgesV1 = JSON.stringify(ages)
+    localStorage[recordKey('treasureIslandV1')] = JSON.stringify(best)
+    localStorage[recordKey('treasureAgesV1')] = JSON.stringify(ages)
   } catch {
     saved = false
   }
 }
 
 function returnToMenu() {
+  const pinField = $('#playerPin')
+  if(pinField) pinField.value = ''
   if(room) leaveRoom()
   if (mode === 'pause' && !dual) saveSoloScore()
   show('menu')
@@ -856,6 +926,103 @@ function intro(t) {
   })
   for(let i = 0; i < 19; i++)at(79 + i*163%841, 55 + i*87%407, .6 + .45*Math.sin(t*3 + i), () => star(4, 11, 2, 'white'))
 }
+// Высота поля меняется вместе с окном. Физика одинакова на всех устройствах.
+let fieldHeight = 625
+function resizeBoard() {
+  const canvas = $('canvas')
+  const w = canvas.clientWidth, h = canvas.clientHeight
+  if (!w || !h) return
+  fieldHeight = 1000 * h / w
+  const scale = Math.min(2, w * (window.devicePixelRatio || 1) / 1000)
+  canvas.width = Math.round(1000 * scale)
+  canvas.height = Math.round(fieldHeight * scale)
+  c.setTransform(canvas.width / 1000, 0, 0, canvas.height / fieldHeight, 0, 0)
+}
+if (window.ResizeObserver) new ResizeObserver(resizeBoard).observe($('canvas'))
+window.onresize = resizeBoard
+resizeBoard()
+function background(t, theme) {
+  const extra = fieldHeight - 625
+  c.save()
+  if (extra > 0) {
+    c.fillStyle = grad(0,extra+1,theme ? theme.ink : '#083ab0',theme ? theme.sky[0] : '#1477ee')
+    c.fillRect(0,0,1000,extra+1)
+    for (let i=0;i<12;i++) {
+      const x = (i*397+t*9)%1400-200, y = extra*(i+.5)/12
+      at(x,y,.6+i%3*.3,()=>{
+        oval(0,0,108,19,'#ffffff37')
+        oval(10,-17,51,36,'#ffffff30')
+        oval(-41,-11,34,24,'#ffffff24')
+      })
+    }
+    c.translate(0,extra)
+  } else c.scale(1,fieldHeight/625)
+  sky(t,theme)
+  if(theme)festivalArt(time)
+  c.restore()
+}
+
+function drawScene(t,theme) {
+  background(t,theme)
+  const tall = fieldHeight > 760
+  const menu = mode==='menu'||mode==='info'
+  if(menu) {
+    if(!tall) {
+      c.save()
+      c.translate(500,0)
+      c.scale(fieldHeight/625,fieldHeight/625)
+      c.translate(-500,0)
+      intro(t)
+      c.restore()
+      return
+    }
+    c.save()
+    c.translate(0,fieldHeight*.08)
+    c.beginPath();c.rect(0,0,1000,275);c.clip()
+    intro(t)
+    c.restore()
+    at(500,fieldHeight-135,1.8,()=>{
+      basket(0,0,false)
+      for(let i=-2;i<=2;i++)at(i*15,-27+Math.abs(i)*4,.54,()=>sprite(0),i*.25)
+      path('M-50 -14 Q0 8 50 -14','transparent','#ffc341',5)
+    })
+    return
+  }
+  const magnify = tall ? (dual ? 1.34 : 1.62) : 1
+  const bottom = fieldHeight - (tall?96:59)
+  const top = tall ? 138 : 0
+  const screenY = y => top + (bottom-top)*y/566
+  for(const p of players) {
+    if(p.freeze) {
+      c.fillStyle='#90eeff55'
+      c.fillRect(p.side*500,0,dual?500:1000,fieldHeight)
+    }
+  }
+  if(dual) {
+    c.fillStyle='#ffffffaa'
+    c.fillRect(498,top||77,4,fieldHeight)
+  }
+  for(const o of items)at(o.x,screenY(o.y),magnify,()=>sprite(o.k),.19*Math.sin(time*4+o.x))
+  players.forEach((player,i)=>{
+    const pos=player.x, color=colors[i]
+    const size = magnify
+    at(pos,bottom,size,()=>{
+      loadedBasket(0,i)
+      if(dual){
+        oval(0,7,17,15,color,'white',2)
+        label(String(i+1),0,14,20,inkFor(color),color,1)
+      }
+    })
+    if(dual && !tall)label(room?names[i]:i?'2  •  ← →':'1  •  A D',pos,fieldHeight-8,18,inkFor(color),color,6)
+  })
+  if(theme)at(500,tall?top:0,tall?1.55:1,()=>{c.translate(-500,tall?-70:0);festivalBanner()})
+  for(const p of fx)at(p.x,screenY(p.y),magnify,()=>{
+    c.globalAlpha=Math.min(1,p.t*3)
+    if(p.msg)label(p.msg,0,0,31,p.msg.includes('♥')?'#ffb6ca':'white')
+    else star(4,12*p.t,3,p.f,'white',1)
+  },p.msg?0:p.t*7)
+}
+
 let last = performance.now()
 
 function frame(now) {
@@ -879,31 +1046,7 @@ function frame(now) {
   if (mode === "play") hud()
   let t = now/1000;
   const theme = mode === "menu" || mode === "info" ? null : festival
-  sky(t, theme)
-  if(theme) festivalArt(time)
-  if(['menu', 'info'].includes(mode))intro(t)
-  else {
-    const {x, freeze: slow} = players[0]
-    const {x: x2, freeze: slow2} = players[1] || {}
-    c.fillStyle = '#90eeff55';
-    if(slow)c.fillRect(0, 0, dual ? 500 : 1000, 625);
-    if(dual && slow2)c.fillRect(500, 0, 500, 625)
-    for(let o of items)at(o.x, o.y, 1, () => sprite(o.k), .19*Math.sin(time*4 + o.x))
-    if(dual) {
-      c.fillStyle = '#ffffffaa';
-      c.fillRect(498, 77, 4, 548)
-      for(let [pos, color, name] of [[x, colors[0], '1  •  A D'], [x2, colors[1], '2  •  ← →']]) {
-        loadedBasket(pos, pos === x ? 0 : 1);
-        oval(pos, 573, 17, 15, color, 'white', 2);
-        label(name[0], pos, 580, 20, inkFor(color), color, 1);
-        label(name, pos, 617, 18, inkFor(color), color, 6)
-      }
-    } else loadedBasket(x, 0)
-    if(theme) festivalBanner()
-    for(let p of fx)at(p.x, p.y, 1, () => {
-      c.globalAlpha = Math.min(1, p.t*3); if(p.msg)label(p.msg, 0, 0, 31, p.msg.includes('♥') ? '#ffb6ca' : 'white'); else star(4, 12*p.t, 3, p.f, 'white', 1)
-    }, p.msg ? 0 : p.t*7)
-  }
+  drawScene(t,theme)
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
@@ -964,15 +1107,21 @@ function invitation(code) {
     ['Принять',()=>connectRoom(code)],['Отклонить',returnToMenu])
 }
 function showInvite(r) {
-  const url = inviteRoot + r.number
-  dialog('info','Приглашение №' + r.number,
-    'Ты играешь слева. Отправь ссылку одному другу.<br>Не закрывай вкладку до конца матча.<br><input class="roomField" aria-label="Ссылка на комнату" id="shareURL" readonly><br><span id="copied" role="status">Друг нажмёт «Принять», и матч начнётся у обоих.</span>',
-    ['Скопировать ссылку',async()=>{
-      const field=$('#shareURL'), note=$('#copied')
-      field.select()
-      try { await navigator.clipboard.writeText(url); note.textContent='Ссылка скопирована!' }
-      catch { note.textContent='Ссылка выделена. Скопируй её вручную.' }
-    }],home)
+  const url=inviteRoot+r.number
+  const copy = async()=>{
+    const field=$('#shareURL'),note=$('#copied')
+    try {await navigator.clipboard.writeText(url);note.textContent='Ссылка скопирована. Отправь её другу!'}
+    catch {field.select();note.textContent='Скопируй выделенную ссылку.'}
+  }
+  const buttons=[['Скопировать ссылку',copy]]
+  if(navigator.share)buttons.unshift(['Поделиться',async()=>{
+    try {await navigator.share({title:'Лови сокровища!',url})}
+    catch(e){if(e.name!=='AbortError')await copy()}
+  }])
+  buttons.push(['Ввести номер',()=>{leaveRoom();onlineMenu()}],home)
+  dialog('info','Приглашение №'+r.number,
+    'Отправь ссылку другу и оставь игру открытой.<br>Нажмёт «Принять» — и вы играете!'+
+    '<input class="roomField" aria-label="Ссылка на приглашение" id="shareURL" readonly><br><span id="copied" role="status"></span>',...buttons)
   $('#shareURL').value=url
   $('#shareURL').onclick=e=>e.target.select()
 }
@@ -1000,7 +1149,7 @@ async function connectRoom(code) {
   leaveRoom()
   unlock()
   const r=room={host:!code,id:code,phase:'loading',dir:0,lastSend:0,original:{names,colors:colors.slice()}}
-  dialog('info',code?'Входим в комнату':'Создаём комнату','Соединяемся через интернет…',home)
+  dialog('info',code?'Подключаемся':'Готовим ссылку','Соединяемся через интернет…',home)
   const unavailable='Комната недоступна. Проверь интернет и попроси друга оставить игру открытой.'
   r.timeout=setTimeout(()=>failRoom(r,unavailable),25000)
   try {
@@ -1143,7 +1292,7 @@ function networkFrame(now,delta) {
   if(room.host)syncRoom()
   else sendRoom({type:'move',dir:localDir(),x:targets[1]})
 }
-$('#friends').onclick=onlineMenu
+$('#friends').onclick=()=>connectRoom('')
 function checkInvite() {
   const path = window.location?.pathname || ''
   const prefix = '/Coins/invitation/'
