@@ -731,7 +731,7 @@ $('#pause').onclick = pause
 window.onblur = () => {
   keys = {
   };
-  if(mode === 'play')pause()
+  if(mode === 'play' && !room)pause()
 }
 window.onkeydown = e => {
   if (['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(e.code)) {
@@ -966,7 +966,7 @@ function invitation(code) {
 function showInvite(r) {
   const url = inviteRoot + r.number
   dialog('info','Приглашение №' + r.number,
-    'Ты играешь слева. Отправь ссылку одному другу.<br>Не закрывай вкладку до конца матча.<br><input class="roomField" aria-label="Ссылка на комнату" id="shareURL" readonly><br><span id="copied" role="status">Друг должен нажать «Принять».</span>',
+    'Ты играешь слева. Отправь ссылку одному другу.<br>Не закрывай вкладку до конца матча.<br><input class="roomField" aria-label="Ссылка на комнату" id="shareURL" readonly><br><span id="copied" role="status">Друг нажмёт «Принять», и матч начнётся у обоих.</span>',
     ['Скопировать ссылку',async()=>{
       const field=$('#shareURL'), note=$('#copied')
       field.select()
@@ -1006,11 +1006,12 @@ async function connectRoom(code) {
   try {
     await loadNetwork()
     if(room!==r)return
-    r.number = r.host ? String(await invitationNumber()) : code
+    const sequence = r.host ? await invitationNumber() : null
+    r.number = r.host ? String(sequence || (1000000000 + crypto.getRandomValues(new Uint32Array(1))[0])) : code
     if(room!==r)return
-    if(!validRoom.test(r.number)) return failRoom(r,'Не удалось получить номер приглашения. Попробуй ещё раз.')
+    if(!validRoom.test(r.number)) return failRoom(r,'Проверь номер приглашения.')
     r.id = 'timchel2015-coins-v2-' + r.number
-    const peer=r.peer=new window.Peer(r.host?r.id:undefined,{secure:true,debug:0})
+    const peer=r.peer=r.host ? new window.Peer(r.id,{secure:true,debug:0}) : new window.Peer({secure:true,debug:0})
     peer.on('error',()=>{if(!r.link?.open)failRoom(r,unavailable)})
     peer.on('disconnected',()=>{if(!r.link?.open)failRoom(r,unavailable)})
     peer.on('connection',link=>{
@@ -1047,8 +1048,7 @@ function bindLink(r,link) {
       else sendRoom({type:'ping'})
     },3000)
     r.phase='ready'
-    if(r.host)dialog('info','Друг подключился!','Твоя корзина слева. Играй стрелками, A/D<br>или касанием своей половины.<br>Матч идёт до потери всех жизней.', ['Начать матч',hostStart],home)
-    else dialog('info','Вы в комнате','Твоя корзина справа. Ждём начала матча…',home)
+    if(!r.host)sendRoom({type:'accepted'})
   })
   link.on('data',data=>{
     if(room!==r || !data || typeof data.type!=='string')return
@@ -1104,6 +1104,7 @@ function requestRematch() {
   $('#actions').firstElementChild.disabled=true
 }
 function receiveRoom(r,m) {
+  if(m.type==='accepted' && r.host && r.phase==='ready')return hostStart()
   if(m.type==='start'&&!r.host&&(r.phase==='ready'||(r.phase==='done'&&r.ready)))return onlineStart(r)
   if(m.type==='again'&&r.phase==='done'){
     r.otherReady=true
