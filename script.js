@@ -891,3 +891,27 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
+const friendsButton = document.createElement("button");
+friendsButton.textContent = "🎮 Играть с друзьями";
+friendsButton.className = "play";
+
+document.querySelector("#menu").appendChild(friendsButton);
+
+friendsButton.onclick = function () {
+    const room = crypto.randomUUID();
+    const link = location.href.split("#")[0] + "#room=" + room;
+
+    dialog(
+        "info",
+        "Играть с друзьями",
+        "Отправь эту ссылку своему другу:<br><br>" +
+        '<input id="friendLink" readonly style="width:100%; padding:12px; border-radius:12px; font-size:16px;">',
+        ["📋 Скопировать ссылку", async () => {
+            await navigator.clipboard.writeText(link);
+            alert("Ссылка скопирована!");
+        }],
+        home
+    );
+
+    document.querySelector("#friendLink").value = link;
+};
