@@ -4,7 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Лови сокровища!</title>
-  <link rel="stylesheet" href="style.css">
+  <script>
+    // Request a fresh pair of assets on every online launch, including an automatic refresh.
+    const coinsRevision = location.protocol === 'https:' ? '?v=' + Date.now() : ''
+    const gameStyle = document.createElement('link')
+    gameStyle.rel = 'stylesheet'
+    gameStyle.href = 'style.css' + coinsRevision
+    document.head.append(gameStyle)
+  </script>
   
 </head>
 <body>
@@ -44,6 +51,69 @@
       <button id="sound" title="Звук">🔊</button>
     </nav>
   </main>
-<script src="script.js"></script>
+<script>
+(() => {
+  const script = document.createElement('script')
+  script.src = 'script.js' + coinsRevision
+  script.onerror = () => {
+    const note = document.createElement('button')
+    note.textContent = 'Игра не загрузилась. Повторить'
+    note.onclick = () => location.reload()
+    document.getElementById('menu').replaceChildren(note)
+  }
+  document.body.append(script)
+  if (!coinsRevision) return
+
+  const page = new URL(location.href)
+  if (page.searchParams.has('coinsUpdate')) {
+    page.searchParams.delete('coinsUpdate')
+    history.replaceState(history.state, '', page)
+  }
+  const files = ['index.html','style.css','script.js']
+  let baseline, busy = false, pending = false, refreshing = false
+  const menu = document.getElementById('menu')
+  function applyUpdate() {
+    if (!pending || refreshing || menu.hidden || document.fullscreenElement) return
+    if (typeof room !== 'undefined' && room) return
+    if (typeof pendingGoogle !== 'undefined' && pendingGoogle) return
+    refreshing = true
+    const next = new URL(location.href)
+    next.searchParams.set('coinsUpdate', Date.now())
+    location.replace(next.href)
+  }
+  async function fingerprint(file, stamp) {
+    const url = file + '?check=' + stamp
+    const response = await fetch(url, {method:'HEAD', cache:'no-store'})
+    if (!response.ok || response.redirected) throw Error('Update unavailable')
+    const tag = response.headers.get('etag')?.replace(/^W\//, '')
+    if (tag) return tag
+    const body = await fetch(url, {cache:'no-store'})
+    if (!body.ok || body.redirected) throw Error('Update unavailable')
+    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await body.arrayBuffer()))).join('-')
+  }
+  async function check() {
+    if (pending) return applyUpdate()
+    if (busy || !navigator.onLine) return
+    busy = true
+    try {
+      const stamp = Date.now()
+      const version = JSON.stringify(await Promise.all(files.map(file => fingerprint(file, stamp))))
+      if (!baseline) baseline = version
+      else if (baseline !== version) {
+        pending = true
+        applyUpdate()
+      }
+    } catch { /* Keep the current game running if Pages is offline. */ }
+    finally { busy = false }
+  }
+  new MutationObserver(applyUpdate).observe(menu, {attributes:true, attributeFilter:['hidden']})
+  document.addEventListener('fullscreenchange', applyUpdate)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check() })
+  window.addEventListener('online', check)
+  window.addEventListener('pageshow', event => { if (event.persisted) check() })
+  setInterval(check, 60000)
+  check()
+})()
+</script>
 </body>
 </html>
