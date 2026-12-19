@@ -285,13 +285,15 @@ class Player {
 
   advance(dt, pace) {
     this.freeze = Math.max(0, this.freeze - dt)
-    const arrows = !this.split || this.side === 1
+    const arrows = botLevel || !this.split || this.side === 1
     const letters = this.side === 0
     const left = (arrows && keys.ArrowLeft) || (letters && keys.KeyA)
     const right = (arrows && keys.ArrowRight) || (letters && keys.KeyD)
     const limit = (this.split ? 455 : 625) * pace
     const direction = room ? (this.side ? room.dir : localDir()) : Number(!!right) - Number(!!left)
-    if (targets[this.side] !== null) {
+    if (botLevel && this.side === 1) {
+      this.speed = steerBot(this,dt,limit)
+    } else if (targets[this.side] !== null) {
       this.speed = touchSpeed(this.side, this.x, limit, dt)
     } else {
       const smoothing = 1 - Math.exp(-(this.split ? 21 : 18) * dt)
@@ -731,6 +733,7 @@ for (const surface of [$('canvas'), $('#pad')]) {
     if (mode !== 'play' || event.button !== 0) return
     const rect = $('canvas').getBoundingClientRect()
     const side = dual && event.clientX >= rect.left + rect.width / 2 ? 1 : 0
+    if (botLevel && side) return
     if (room && side !== Number(!room.host)) return
     if (fingers[side]) return
     try { surface.setPointerCapture(event.pointerId) } catch { /* Касание уже завершилось. */ }
@@ -754,6 +757,7 @@ function show(m) {
   $('#pad').className = dual ? 'dual' : ''
   if (m === 'play') last = performance.now()
   mode = m;
+  if(m==='menu')botLevel=0
   if(m==='menu' && cloudUser && !profile && !pendingGoogle){useCoins(cloudUser);return}
   settingsButton.hidden = m !== 'menu'
   if(m==='menu' && profile?.needsName){nameStep(profile);return}
@@ -876,6 +880,64 @@ function guide() {
   '</table>Предметы и корзины ускоряются каждую секунду.<br>Когда закончатся жизни, раунд завершится.'
 }
 $('#help').onclick = () => dialog('info', 'Как играть', guide(), home)
+let botLevel = 0
+const botButton = document.createElement('button')
+botButton.className='play'
+botButton.id='versusAI'
+botButton.textContent='Играть против ИИ'
+$('#friends').after(botButton)
+accountStyle.textContent += `
+#menu #versusAI {background:linear-gradient(#ff8890,#e63857);border-color:#fff0bc;color:white;text-shadow:0 .1em #a62545;box-shadow:0 .5cqw #a01938,0 .8cqw #17225855}
+@media (orientation:landscape), (min-width:1101px){#menu .modes {gap:1cqw} #menu .modes button.play {white-space:nowrap;font-size:2.19cqw;padding:1.25cqw 1.65cqw}}
+@media (orientation:portrait) and (max-width:1100px){#menu .modes:has(#versusAI){gap:1.45dvh} #menu .modes #versusAI,#menu .modes:has(#versusAI) .play {font-size:min(5vw,3.5dvh);padding:1.15dvh 1vw}}
+#actions:has(.botPick){display:grid;grid-template-columns:repeat(5,1fr);gap:.48em;align-items:center;margin:auto;width:min(95%,25em)}
+#actions .botPick {display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;margin:0;border-radius:30%;background:linear-gradient(#fff27b,#ffae16);color:#773009;font-size:1.3em;border-color:#fff6bb;box-shadow:0 .18em #bf560c;text-shadow:none}
+#actions .botPick:hover,#actions .botPick:focus-visible{background:#8affda;transform:translateY(-4%)}
+#actions:has(.botPick) button:last-child{grid-column:1/-1;justify-self:center}
+`
+botButton.onclick=()=>{
+  const choices=Array.from({length:5},(_,i)=>[String(i+1),()=>{botLevel=i+1;chooseTime(true)}])
+  dialog('info','Играть против ИИ','Выбери сложность от 1 до 5.<br>1 — легко, 5 — очень сложно.<br>Ты слева • A / D, стрелки или касание.',...choices,home)
+  Array.from($('#actions').children).slice(0,5).forEach(b=>b.className='botPick')
+}
+// Both baskets have the same speed ceiling. The CPU only sees its own falling items.
+function steerBot(p,dt,limit){
+  const rank=botLevel-1
+  const maxSpeed=limit*[.44,.58,.72,.87,1][rank]
+  p.think=(p.think||0)-dt
+  if(p.think<=0){
+    p.think=[.46,.32,.22,.13,.065][rank]
+    const speed=(177+3.2*time)*(festival?.id==='aurora' ? .75 : 1)*(p.freeze ? .45 : 1)
+    const drops=[]
+    for(const o of items){
+      if(o.owner!==p || o.y<0)continue
+      const eta=((o.k===8?510:545)-o.y)/(speed*o.speed)
+      if(eta<=0 || eta>[.64,.81,1,1.26,1.55][rank])continue
+      const value=festival?.kind===o.k && festival.value || [1,3,-2,5,10,2,p.lives===1?9:3,15,-10][o.k]
+      drops.push({x:o.x,eta,value,r:o.k===8?74:53})
+    }
+    let best=-Infinity,goal=p.x
+    const candidates=[p.x,p.left,p.right,...drops.map(o=>o.x)]
+    for(let x=p.left;x<p.right;x+=25)candidates.push(x)
+    for(const x of candidates){
+      if(x<p.left||x>p.right)continue
+      const distance=x-p.x
+      let score=-Math.abs(distance)*.001
+      for(const o of drops){
+        const pos=p.x+Math.sign(distance)*Math.min(Math.abs(distance),maxSpeed*o.eta)
+        const miss=Math.abs(pos-o.x)
+        if(miss>=o.r)continue
+        const reward=o.value<0 ? -(o.r===74?65:18) : 1+(o.value-1)*(.15+.21*rank)
+        score+=reward*(1-.28*miss/o.r)/(.12+o.eta*o.eta)
+      }
+      if(score>best){best=score;goal=x}
+    }
+    const error=[80,55,32,14,0][rank]
+    p.goal=Math.max(p.left,Math.min(p.right,goal+(drops.length?error*(Math.random()*2-1):0)))
+  }
+  return Math.max(-maxSpeed,Math.min(maxSpeed,(p.goal-p.x)/Math.max(dt,.00001)))
+}
+
 let dual = false
 
 function start() {
@@ -909,7 +971,7 @@ function clockValue() {
 }
 function chooseTime(two) {
   dual = two
-  dialog('info', 'Время игры',
+  dialog('info', botLevel ? 'ИИ • Сложность '+botLevel : 'Время игры',
     '<span id="clockChoice"></span>Без лимита секундомер идёт от нуля.<br>С таймером раунд закончится на 00:00.<br>В обоих режимах следи за жизнями.',
     ['∞ Без лимита', () => launch(0)],
     ['Обратный отсчёт', setMinutes], home)
@@ -962,7 +1024,8 @@ function confirmMinutes() {
 }
 function launch(seconds) {
   limitSeconds = seconds
-  if (dual) askNames()
+  if(botLevel){names=[profile?.identity?.nick || 'Ты','ИИ · '+botLevel];match()}
+  else if (dual) askNames()
   else start()
 }
 $('#start').onclick = () => chooseTime(false)
@@ -1051,7 +1114,7 @@ window.onblur = () => {
 }
 window.onkeydown = e => {
   if (['KeyA','KeyD','ArrowLeft','ArrowRight'].includes(e.code)) {
-    const side = room ? Number(!room.host) : dual && e.code.startsWith('Arrow') ? 1 : 0
+    const side = room ? Number(!room.host) : dual && !botLevel && e.code.startsWith('Arrow') ? 1 : 0
     if (!fingers[side]) targets[side] = null
   }
   if(e.target.tagName === 'INPUT') {
@@ -1259,7 +1322,7 @@ function drawScene(t,theme) {
         label(String(i+1),0,14,20,inkFor(color),color,1)
       }
     })
-    if(dual && !tall)label(room?names[i]:i?'2  •  ← →':'1  •  A D',pos,fieldHeight-8,18,inkFor(color),color,6)
+    if(dual && !tall)label(botLevel?(i?names[1]:'A D  •  ← →'):room?names[i]:i?'2  •  ← →':'1  •  A D',pos,fieldHeight-8,18,inkFor(color),color,6)
   })
   if(theme)at(500,tall?top:0,tall?1.55:1,()=>{c.translate(-500,tall?-70:0);festivalBanner()})
   for(const p of fx)at(p.x,screenY(p.y),magnify,()=>{
@@ -1392,6 +1455,7 @@ function loadNetwork() {
   })
 }
 async function connectRoom(code) {
+  botLevel=0
   leaveRoom()
   unlock()
   const r=room={host:!code,id:code,phase:'loading',dir:0,lastSend:0,original:{names,colors:colors.slice()}}
