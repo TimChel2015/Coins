@@ -818,7 +818,7 @@ window.onkeydown = e => {
     if(e.key === 'KeyE')returnToMenu()
     return
   }
-  if(e.code === 'Escape' && !e.repeat)pause();
+  if(e.code === 'KeyE' && !e.repeat)pause();
   keys[e.code] = true;
   if(e.code.startsWith('Arrow'))e.preventDefault()
 }
