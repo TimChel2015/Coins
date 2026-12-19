@@ -354,9 +354,48 @@ const accountButton = $('#account')
 function recordKey(base) {
   return profile ? base + ':' + profile.id : base
 }
+const accountLabel = $('#accountName')
+const accountStyle = document.createElement('style')
+accountStyle.textContent = `
+  #account.googleAvatar {box-sizing:border-box;width:clamp(44px,5.5cqw,74px);height:clamp(44px,5.5cqw,74px);padding:0;border:3px solid #ffed91;border-radius:24%;background:linear-gradient(145deg,#21cbcb,#1160a7);box-shadow:0 4px 0 #09457f;justify-content:center}
+  #account.googleAvatar svg {display:none}
+  #account.googleAvatar span {display:grid;place-items:center;width:100%;height:100%;font-size:clamp(21px,2.7cqw,36px);color:white}
+  #account.googleAvatar img {width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  #googleDetails {display:grid;gap:.25em;overflow-wrap:anywhere;max-width:32em;margin:auto}
+  #googleDetails small {color:#ffea87;margin-top:.4em}
+`
+document.head.append(accountStyle)
+function renderAccount(){
+  const google=profile?.google && cloudUser && profile.id==='google-'+cloudUser.uid
+  accountButton.classList.toggle('googleAvatar',!!google)
+  const label=google?'Мой профиль':'Аккаунт'
+  accountButton.setAttribute('aria-label',label)
+  accountButton.title=label
+  accountLabel.textContent=profile?.name || 'Аккаунт'
+  if(!google)return
+  accountLabel.textContent=Array.from(cloudUser.displayName?.trim() || cloudUser.email || profile.name || 'G')[0].toUpperCase()
+  if(!cloudUser.photoURL)return
+  try{
+    const url=new URL(cloudUser.photoURL)
+    if(url.protocol!=='https:' || !url.hostname.endsWith('.googleusercontent.com'))return
+    const photo=new Image()
+    photo.alt=''
+    photo.referrerPolicy='no-referrer'
+    photo.onerror=()=>photo.remove()
+    photo.src=url.href
+    accountLabel.append(photo)
+  }catch{}
+}
+function googleSettings(){
+  if(!profile?.google || !cloudUser)return accountMenu()
+  dialog('info','Настройки','<span id="googleDetails"><small>Имя в Google</small><b id="googleName" dir="auto"></b><small>Аккаунт Google</small><b id="googleMail" dir="auto"></b></span>',
+    ['Назад',accountMenu],['Выйти из аккаунта',logoutCoins],home)
+  $('#googleName').textContent=cloudUser.displayName || 'Не указано'
+  $('#googleMail').textContent=cloudUser.email || 'Не указана'
+}
 function switchProfile(next) {
   profile = next
-  $('#accountName').textContent = next ? next.name : 'Аккаунт'
+  renderAccount()
   loadRecords()
   show('menu')
 }
@@ -365,8 +404,8 @@ let cloudAPI, cloudReady, cloudStatus = '', cloudUser, pendingGoogle
 function accountMenu() {
   if (profile?.google) {
     dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br><span id="cloudStatus"></span>',
-      ['Мои рекорды',()=>$('#records').onclick()], ['Обновить',()=>syncCoins(true)], ['Выйти',logoutCoins], home)
-    $('#profileTitle').textContent=profile.name
+      ['Мои рекорды',()=>$('#records').onclick()], ['Настройки',googleSettings], ['Обновить',()=>syncCoins(true)], home)
+    $('#profileTitle').textContent=profile.name==='Игрок' ? (cloudUser?.displayName || 'Google') : profile.name
     $('#cloudStatus').textContent=cloudStatus
     return
   }
@@ -396,7 +435,8 @@ function prepareCoins(){
       cloudUser=user
       if(profile?.google && profile.id!=='google-'+user?.uid){
         profile=null
-        $('#accountName').textContent='Аккаунт'
+        renderAccount()
+        if($('#googleDetails') || $('#cloudStatus'))show('menu')
         loadRecords()
       }
       if(!user || pendingGoogle || profile)return
@@ -472,7 +512,7 @@ async function syncCoins(refresh=false){
     if(seq!==syncSeq||active!==profile)return
     const merged=combineCoins(result.snapshot.val(),local)
     best=merged.best; ages=merged.ages; profile.name=merged.name
-    $('#accountName').textContent=profile.name
+    renderAccount()
     storeRecords()
     cloudMessage('Сохранено в Google-профиле')
     if(refresh && mode==='info' && $('#cloudStatus'))accountMenu()
