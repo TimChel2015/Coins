@@ -1303,3 +1303,45 @@ function checkInvite() {
 }
 window.onpagehide=leaveRoom
 checkInvite()
+const fullscreenBtn = document.createElement("button");
+
+fullscreenBtn.innerHTML = "⛶";
+fullscreenBtn.title = "Полный экран";
+fullscreenBtn.style.fontSize = "28px";
+fullscreenBtn.style.cursor = "pointer";
+
+document.querySelector("nav").appendChild(fullscreenBtn);
+
+async function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+        await document.querySelector("main").requestFullscreen();
+    } else {
+        await document.exitFullscreen();
+    }
+}
+
+fullscreenBtn.onclick = toggleFullscreen;
+
+document.addEventListener("fullscreenchange", () => {
+    const game = document.querySelector("main");
+
+    if (document.fullscreenElement) {
+        fullscreenBtn.innerHTML = "✕";
+        game.style.width = "100vw";
+        game.style.height = "100vh";
+        game.style.borderRadius = "0";
+    } else {
+        fullscreenBtn.innerHTML = "⛶";
+        game.style.width = "";
+        game.style.height = "";
+        game.style.borderRadius = "";
+    }
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.code === "KeyF" &&
+        event.target.tagName !== "INPUT" &&
+        !event.repeat) {
+        toggleFullscreen();
+    }
+});
