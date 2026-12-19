@@ -415,6 +415,8 @@ function acceptIdentity(p,value){
   p.identity=value
   p.name=value.nick
   renderAccount()
+  listenForFriends(p)
+  if(friendIntent)queueMicrotask(()=>{if(identityActive(p))onlineMenu()})
 }
 async function readIdentity(p,explicit=false){
   if(!identityActive(p))return
@@ -426,7 +428,7 @@ async function readIdentity(p,explicit=false){
   try{
     const value=(await d.get(d.ref(db,'identities/'+cloudUser.uid))).val()
     if(!active())return
-    if(value){acceptIdentity(p,value);if(explicit&&visible())googleSettings();return}
+    if(value){acceptIdentity(p,value);if(explicit&&visible()&&!friendIntent)googleSettings();return}
     p.needsName=true
     if(visible())nameStep(p)
   }catch{
@@ -485,6 +487,7 @@ function nickStep(p,name,nick){
   },['Назад',()=>nameStep(p,name,$('#identityField').value)])
 }
 function switchProfile(next) {
+  if(!next?.google)clearInbox()
   profile = next
   renderAccount()
   loadRecords()
@@ -526,9 +529,11 @@ function prepareCoins(){
     a.onAuthStateChanged(auth,user=>{
       cloudUser=user
       if(profile?.google && profile.id!=='google-'+user?.uid){
+        clearInbox()
+        if(room)leaveRoom()
         profile=null
         renderAccount()
-        if($('#googleDetails') || $('#cloudStatus') || $('#identityField') || $('#identityLoading'))show('menu')
+        if($('#inviteSender') || $('#waitingNick') || $('#joinCode') || $('#googleDetails') || $('#cloudStatus') || $('#identityField') || $('#identityLoading'))show('menu')
         loadRecords()
       }
       if(!user || pendingGoogle || profile)return
@@ -769,6 +774,7 @@ function show(m) {
   keys = {
   };
   document.activeElement.blur()
+  if(m==='menu')queueMicrotask(checkInbox)
 }
 
 function dialog(m, h, p, ...buttons) {
@@ -821,6 +827,7 @@ function storeRecords() {
 }
 
 function returnToMenu() {
+  friendIntent=false
   const pinField = $('#playerPin')
   if(pinField) pinField.value = ''
   if(room) leaveRoom()
@@ -879,7 +886,7 @@ function guide() {
   drops.map(([k, chance, tier, color, name, effect]) => '<tr><td>' + name + '</td><td style="color:' + color + '">● ' + tier + '</td><td>' + String(chance).replace('.', ',') + '%</td><td>' + effect + '</td></tr>').join('') +
   '</table>Предметы и корзины ускоряются каждую секунду.<br>Когда закончатся жизни, раунд завершится.'
 }
-$('#help').onclick = () => dialog('info', 'Как играть', guide(), home)
+$('#help').onclick = helpMenu
 let botLevel = 0
 const botButton = document.createElement('button')
 botButton.className='play'
@@ -1362,28 +1369,13 @@ requestAnimationFrame(frame)
 
 // Сетевая партия. Только ведущий рассчитывает физику, предметы и очки.
 let room = null
-const inviteRoot = 'https://timchel2015.github.io/Coins/invitation/'
-// Общий счётчик получает только постоянное имя проекта, без идентификатора комнаты.
-async function invitationNumber() {
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 5500)
-  try {
-    const response = await fetch('https://countapi.mileshilliard.com/api/v1/hit/timchel2015_coins_invites_8e71d2a1', {
-      signal:controller.signal, cache:'no-store', referrerPolicy:'no-referrer', credentials:'omit'
-    })
-    if(!response.ok) return null
-    const n = Number((await response.json()).value)
-    return Number.isSafeInteger(n) && n > 0 ? n : null
-  } catch { return null }
-  finally { clearTimeout(timeout) }
-}
-const validRoom = /^[1-9][0-9]{0,15}$/
 function leaveRoom() {
   const r = room
   room = null
   if (!r) return
   clearTimeout(r.timeout)
   clearInterval(r.pulse)
+  clearChallenge(r)
   r.link?.close()
   r.peer?.destroy()
   if(r.original) {
@@ -1398,42 +1390,111 @@ function paintPlayers() {
     $('main').style.setProperty('--ink'+i,inkFor(hex))
   })
 }
-function onlineMenu() {
-  dialog('info','Играть с друзьями',
-    'Два компьютера · один матч<br>Создай комнату и отправь ссылку другу.<br>Или вставь полученную ссылку ниже.<br><input class="roomField" id="joinCode" autocomplete="off" aria-label="Ссылка друга" placeholder="Ссылка или номер комнаты"><br><span id="joinStatus" role="status"></span>',
-    ['Создать комнату',()=>connectRoom('')],
-    ['Войти по ссылке',()=>{
-      const raw = $('#joinCode').value.trim().replace(/\/$/,'')
-      const code = raw.startsWith(inviteRoot) ? raw.slice(inviteRoot.length) : raw
-      if(validRoom.test(code)) invitation(code)
-      else $('#joinStatus').textContent='Вставь ссылку или введи номер приглашения.'
-    }],home)
+const nickBadge=document.createElement('span')
+nickBadge.id='menuNick'
+accountButton.after(nickBadge)
+accountStyle.textContent+=`
+#menuNick {display:none;position:absolute;top:2cqw;left:calc(2cqw + clamp(44px,5.5cqw,74px) + .45em);height:clamp(44px,5.5cqw,74px);align-items:center;color:white;font:bold clamp(13px,1.65cqw,23px) Arial;text-shadow:0 2px 3px #063065;pointer-events:none;max-width:27%;white-space:nowrap;overflow:hidden}
+#account.googleAvatar:not([hidden]) + #menuNick:not(:empty){display:flex}
+#menuNick b{background:#073b79df;padding:.4em .65em;border-radius:1em;overflow:hidden;text-overflow:ellipsis}
+#modal article:has(.guide){max-height:86dvh;overflow-y:auto}
+#joinCode{margin:1em auto .6em;text-align:center;box-sizing:border-box}
+#joinStatus{display:block;color:#ffe984;font-size:.9em}
+#duoGuide{max-width:32em;display:block;text-align:left;line-height:1.35}
+#duoGuide b{color:#ffdf5f}
+@media (orientation:portrait) and (max-width:1100px){#menuNick{top:max(3vw,env(safe-area-inset-top));left:calc(3vw + 50px);max-width:38vw;height:44px}}`
+let stopInbox,stopClock,clockOffset=0,incoming=[],promptToken='',promptTimer,friendIntent=false
+const serverTime=()=>Date.now()+clockOffset
+function clearInbox(){
+  stopInbox?.();stopClock?.();stopInbox=stopClock=null
+  incoming=[];clearTimeout(promptTimer);promptToken='';nickBadge.replaceChildren()
 }
-function invitation(code) {
-  const title = 'Приглашение №' + code
-  dialog('info',title,
-    'Друг зовёт тебя в «Лови сокровища!»<br>Твоя корзина справа. Управление — A/D,<br>стрелки или касание своей половины.<br>Принимай ссылки только от знакомых.',
-    ['Принять',()=>connectRoom(code)],['Отклонить',returnToMenu])
+function listenForFriends(p){
+  clearInbox()
+  const nick=p.identity.nick
+  const badge=document.createElement('b');badge.textContent='@'+nick;nickBadge.append(badge)
+  const {d,db}=cloudAPI
+  stopClock=d.onValue(d.ref(db,'.info/serverTimeOffset'),s=>{clockOffset=Number(s.val())||0})
+  stopInbox=d.onValue(d.ref(db,'challenges/'+nick.toLowerCase()),snapshot=>{
+    if(!identityActive(p))return
+    incoming=[]
+    snapshot.forEach(child=>{
+      const v=child.val()
+      if(v.at+90000>serverTime())incoming.push({...v,ref:child.ref})
+    })
+    if(promptToken&&!incoming.some(v=>v.token===promptToken))closePrompt()
+    else checkInbox()
+  },()=>cloudMessage('Приглашения недоступны. Обнови профиль.'))
 }
-function showInvite(r) {
-  const url=inviteRoot+r.number
-  const copy = async()=>{
-    const field=$('#shareURL'),note=$('#copied')
-    try {await navigator.clipboard.writeText(url);note.textContent='Ссылка скопирована. Отправь её другу!'}
-    catch {field.select();note.textContent='Скопируй выделенную ссылку.'}
+function closePrompt(){
+  clearTimeout(promptTimer);promptToken=''
+  if(mode==='info' && $('#inviteSender'))show('menu')
+}
+function checkInbox(){
+  if((mode!=='menu' && !(mode==='info' && $('#joinCode')))||room||promptToken||!profile?.identity)return
+  const item=incoming.find(v=>v.at+90000>serverTime())
+  if(!item)return
+  promptToken=item.token
+  const reply=yes=>{
+    if(promptToken!==item.token)return
+    clearTimeout(promptTimer);promptToken=''
+    incoming=incoming.filter(v=>v.token!==item.token)
+    if(yes&&item.at+90000>serverTime())connectRoom(item.token,item.nick)
+    else {cloudAPI.d.remove(item.ref).catch(()=>{});show('menu')}
   }
-  const buttons=[['Скопировать ссылку',copy]]
-  if(navigator.share)buttons.unshift(['Поделиться',async()=>{
-    try {await navigator.share({title:'Лови сокровища!',url})}
-    catch(e){if(e.name!=='AbortError')await copy()}
-  }])
-  buttons.push(['Ввести номер',()=>{leaveRoom();onlineMenu()}],home)
-  dialog('info','Приглашение №'+r.number,
-    'Отправь ссылку другу и оставь игру открытой.<br>Нажмёт «Принять» — и вы играете!'+
-    '<input class="roomField" aria-label="Ссылка на приглашение" id="shareURL" readonly><br><span id="copied" role="status"></span>',...buttons)
-  $('#shareURL').value=url
-  $('#shareURL').onclick=e=>e.target.select()
+  dialog('info','Приглашение','<b id="inviteSender"></b> зовёт тебя играть!<br>Хочешь сыграть вместе?<br>Твоя корзина справа.', ['Принять',()=>reply(true)],['Отклонить',()=>reply(false)])
+  $('#inviteSender').textContent='@'+item.nick
+  promptTimer=setTimeout(closePrompt,Math.max(0,item.at+90000-serverTime()))
 }
+function onlineMenu(){
+  if(!profile?.google){
+    dialog('info','Играть с друзьями','Для приглашений по никнейму оба игрока должны войти через Google и выбрать ник.', ['Войти через Google',()=>{friendIntent=true;googleMenu()}],['Как играть вдвоём',duoGuide],home)
+    return
+  }
+  if(!profile.identity){friendIntent=true;readIdentity(profile,true);return}
+  friendIntent=false
+  if(incoming.some(v=>v.at+90000>serverTime()) && mode==='menu'){checkInbox();return}
+  dialog('info','Играть с друзьями','Твой ник — <b id="myNick"></b><br>Введи ник друга. Пусть он откроет главное меню.<input id="joinCode" class="roomField" maxlength="17" placeholder="@Никнейм" aria-label="Никнейм друга" autocomplete="off"><span id="joinStatus" role="status"></span>', ['Пригласить',invite],['Как играть вдвоём',duoGuide],home)
+  const input=$('#joinCode'),me=profile.identity.nick
+  $('#myNick').textContent='@'+me
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.stopPropagation();invite()}}
+  function invite(){
+    const nick=input.value.trim().replace(/^@/,'').normalize('NFC')
+    const note=$('#joinStatus')
+    if(!/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(nick)){note.textContent='Введите ник из 2–16 букв, цифр или знаков _.';return}
+    if(nick.toLowerCase()===me.toLowerCase()){note.textContent='Это твой ник. Укажи ник друга.';return}
+    connectRoom('',nick)
+  }
+}
+function clearChallenge(r){
+  r.stopReply?.();r.stopReply=null
+  if(r.sent){r.sent=false;cloudAPI.d.remove(r.challenge).catch(()=>{})}
+}
+async function showInvite(r){
+  const {d,db}=cloudAPI
+  const nick=profile.identity.nick
+  const ref=r.challenge=d.ref(db,'challenges/'+r.other.toLowerCase()+'/'+nick.toLowerCase())
+  dialog('info','Приглашение','<span id="waitingNick">Отправляем приглашение…</span>', ['Отменить',returnToMenu])
+  r.timeout=setTimeout(()=>failRoom(r,'Не удалось отправить приглашение. Проверь интернет.'),15000)
+  try{
+    await d.set(ref,{nick,token:r.number,at:d.serverTimestamp()})
+    if(room!==r){d.remove(ref).catch(()=>{});return}
+    if(r.phase!=='waiting'){d.remove(ref).catch(()=>{});return}
+    r.sent=true
+    clearTimeout(r.timeout)
+    $('#waitingNick').textContent='Ждём ответа от @'+r.other+'. Приглашение действует 90 секунд.'
+    r.stopReply=d.onValue(ref,s=>{
+      if(room===r && r.phase==='waiting'&&!s.exists()){
+        r.sent=false;leaveRoom();dialog('info','Приглашение отклонено','Друг не принял приглашение.', ['Позвать другого',onlineMenu],home)
+      }
+    })
+    r.timeout=setTimeout(()=>failRoom(r,'Время ожидания истекло. Попробуй ещё раз.'),90000)
+  }catch{failRoom(r,'Проверь ник друга. Возможно, приглашение уже отправлено.')}
+}
+function duoGuide(){
+  dialog('info','Как играть вдвоём','<span id="duoGuide"><b>За одним компьютером</b><br>Выберите «На двоих». Слева — A и D, справа — ← и →. На телефоне ведите пальцами по своим половинам.<br><br><b>На разных устройствах</b><br>Войдите через Google. Нажми «Играть с друзьями», введи ник друга и нажми «Пригласить». Другу нужно принять вызов в главном меню. Ты слева, друг справа. Каждый может пользоваться стрелками, A и D или касанием.<br><br><b>Победа</b> — у кого больше монет, когда закончатся жизни у одного игрока или истечёт таймер. Пауза — E.</span>', ['Назад',helpMenu],home)
+}
+function helpMenu(){dialog('info','Как играть','Лови сокровища и избегай бомб.<br>Управление — A и D, стрелки или касание.',['Как играть вдвоём',duoGuide],['Предметы и редкость',()=>dialog('info','Предметы',guide(),['Назад',helpMenu],home)],home)}
 function failRoom(r,message) {
   if(!r || room!==r) return
   const finished = mode==='end'
@@ -1442,7 +1503,7 @@ function failRoom(r,message) {
     $('#actions').firstElementChild.remove()
     return
   }
-  dialog('info','Связь прервана',message,['Попробовать снова',()=>r.host?onlineMenu():invitation(r.number)],home)
+  dialog('info','Игра с друзьями',message,['Попробовать снова',onlineMenu],home)
 }
 function loadNetwork() {
   if (window.Peer) return Promise.resolve()
@@ -1454,22 +1515,19 @@ function loadNetwork() {
     document.head.appendChild(tag)
   })
 }
-async function connectRoom(code) {
+async function connectRoom(code,other) {
   botLevel=0
   leaveRoom()
   unlock()
-  const r=room={host:!code,id:code,phase:'loading',dir:0,lastSend:0,original:{names,colors:colors.slice()}}
-  dialog('info',code?'Подключаемся':'Готовим ссылку','Соединяемся через интернет…',home)
+  const r=room={other,host:!code,id:code,phase:'loading',dir:0,lastSend:0,original:{names,colors:colors.slice()}}
+  dialog('info',code?'Подключаемся':'Приглашаем друга','Соединяемся через интернет…',home)
   const unavailable='Комната недоступна. Проверь интернет и попроси друга оставить игру открытой.'
   r.timeout=setTimeout(()=>failRoom(r,unavailable),25000)
   try {
     await loadNetwork()
     if(room!==r)return
-    const sequence = r.host ? await invitationNumber() : null
-    r.number = r.host ? String(sequence || (1000000000 + crypto.getRandomValues(new Uint32Array(1))[0])) : code
-    if(room!==r)return
-    if(!validRoom.test(r.number)) return failRoom(r,'Проверь номер приглашения.')
-    r.id = 'timchel2015-coins-v2-' + r.number
+    r.number=code || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+    r.id='coins-pair-'+r.number
     const peer=r.peer=r.host ? new window.Peer(r.id,{secure:true,debug:0}) : new window.Peer({secure:true,debug:0})
     peer.on('error',()=>{if(!r.link?.open)failRoom(r,unavailable)})
     peer.on('disconnected',()=>{if(!r.link?.open)failRoom(r,unavailable)})
@@ -1494,7 +1552,7 @@ function sendRoom(msg) {
 }
 function bindLink(r,link) {
   r.link=link
-  const lost=()=>failRoom(r,'Соединение с другом потеряно. Создайте новую комнату.')
+  const lost=()=>failRoom(r,'Соединение с другом потеряно. Отправьте новое приглашение.')
   link.on('error',lost)
   link.on('close',lost)
   link.on('open',()=>{
@@ -1507,6 +1565,7 @@ function bindLink(r,link) {
       else sendRoom({type:'ping'})
     },3000)
     r.phase='ready'
+    clearChallenge(r)
     if(!r.host)sendRoom({type:'accepted'})
   })
   link.on('data',data=>{
@@ -1522,7 +1581,8 @@ function onlineStart(r) {
   r.ready=false
   r.otherReady=false
   limitSeconds=0
-  names=r.host?['Ты','Друг']:['Друг','Ты']
+  const self=profile?.identity?.nick||'Ты'
+  names=r.host?[self,r.other]:[r.other,self]
   colors.splice(0,2,'#0958bd','#a22668')
   paintPlayers()
   match()
@@ -1602,17 +1662,8 @@ function networkFrame(now,delta) {
   if(room.host)syncRoom()
   else sendRoom({type:'move',dir:localDir(),x:targets[1]})
 }
-$('#friends').onclick=()=>connectRoom('')
-function checkInvite() {
-  const path = window.location?.pathname || ''
-  const prefix = '/Coins/invitation/'
-  if (!path.startsWith(prefix)) return
-  const code = path.slice(prefix.length).replace(/\/$/,'')
-  if(validRoom.test(code)) invitation(code)
-  else onlineMenu()
-}
+$('#friends').onclick=onlineMenu
 window.onpagehide=leaveRoom
-checkInvite()
 const fullscreenBtn = document.createElement("button");
 
 fullscreenBtn.innerHTML = "⛶";
