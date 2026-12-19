@@ -360,16 +360,126 @@ function switchProfile(next) {
   loadRecords()
   show('menu')
 }
+// Google sign-in and private top five. Local profiles remain independent.
+let cloudAPI, cloudReady, cloudStatus = '', cloudUser, pendingGoogle
 function accountMenu() {
-  if (profile) {
-    dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br>Профиль хранится в этом браузере.',
-      ['Мои рекорды',()=>$('#records').onclick()], ['Выйти',()=>switchProfile(null)], home)
-    $('#profileTitle').textContent = profile.name
+  if (profile?.google) {
+    dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br><span id="cloudStatus"></span>',
+      ['Мои рекорды',()=>$('#records').onclick()], ['Обновить',()=>syncCoins(true)], ['Выйти',logoutCoins], home)
+    $('#profileTitle').textContent=profile.name
+    $('#cloudStatus').textContent=cloudStatus
     return
   }
-  dialog('info','Аккаунт','Создай свой профиль для личных рекордов.<br>Он доступен только в этом браузере.',
-    ['Войти',()=>profileForm(false)],['Создать аккаунт',()=>profileForm(true)],home)
+  if(profile){
+    dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br>Профиль на этом устройстве.',
+      ['Войти через Google',googleMenu],['Мои рекорды',()=>$('#records').onclick()], ['Выйти',()=>switchProfile(null)],home)
+    $('#profileTitle').textContent=profile.name
+    return
+  }
+  dialog('info','Аккаунт','Google — один профиль на телефоне и компьютере.<br>Вход по PIN работает только в этом браузере.',
+    ['Войти через Google',googleMenu],['Войти по PIN',()=>profileForm(false)],['Создать аккаунт',()=>profileForm(true)],home)
 }
+function cloudMessage(text){
+  cloudStatus=text
+  const label=$('#cloudStatus')
+  if(label)label.textContent=text
+}
+function prepareCoins(){
+  if(cloudReady)return cloudReady
+  const base='https://www.gstatic.com/firebasejs/13.5.1/firebase-'
+  cloudReady=Promise.all(['app','auth','database'].map(name=>import(base+name+'.js'))).then(async ([app,a,d])=>{
+    const game=app.initializeApp({apiKey:"AIzaSyCuLfXBhCQRslQi4TFNq5dAS41lhQ0kTLA",authDomain:"coins-treasure.firebaseapp.com",projectId:"coins-treasure",storageBucket:"coins-treasure.firebasestorage.app",messagingSenderId:"943989202994",appId:"1:943989202994:web:b64bee0aaa843eff6b5c2b",databaseURL:"https://coins-treasure-default-rtdb.europe-west1.firebasedatabase.app"},'coins')
+    const auth=a.getAuth(game),db=d.getDatabase(game)
+    await auth.authStateReady()
+    cloudAPI={auth,a,d,db}
+    a.onAuthStateChanged(auth,user=>{
+      cloudUser=user
+      if(profile?.google && profile.id!=='google-'+user?.uid){
+        profile=null
+        $('#accountName').textContent='Аккаунт'
+        loadRecords()
+      }
+      if(!user || pendingGoogle || profile)return
+      if(mode==='menu')useCoins(user)
+    })
+  }).catch(()=>{cloudReady=null})
+  return cloudReady
+}
+function googleMenu(){
+  if(!cloudAPI){
+    dialog('info','Google','Подключение к Google…',home)
+    const title=$('h2')
+    prepareCoins().then(()=>{
+      if(mode!=='info'||title.textContent!=='Google')return
+      if(cloudAPI)googleMenu()
+      else dialog('info','Нет соединения','Проверь интернет и доступ к Google.', ['Повторить',googleMenu],home)
+    })
+    return
+  }
+  if(best.length || profile){
+    dialog('info','Вход через Google','Перенести ник и рекорды с этого устройства? Местная копия сохранится. PIN не передаётся.',
+      ['Перенести',()=>loginCoins(true)],['Без переноса',()=>loginCoins(false)],home)
+  }else loginCoins(false)
+}
+async function loginCoins(copy){
+  if(pendingGoogle)return
+  pendingGoogle=true
+  const {a,auth}=cloudAPI
+  const local=copy?{name:profile?.name,best:[...best],ages:{...ages}}:null
+  try{
+    const provider=new a.GoogleAuthProvider()
+    provider.setCustomParameters({prompt:'select_account'})
+    const result=auth.currentUser || (await a.signInWithPopup(auth,provider)).user
+    cloudUser=result
+    if(mode==='info')useCoins(result,local)
+  }catch(err){
+    if(mode==='info')dialog('info','Вход не завершён',err.code==='auth/popup-blocked'?'Разреши всплывающие окна для игры.':'Проверь подключение или выбери аккаунт ещё раз.', ['Повторить',()=>loginCoins(copy)],home)
+  }finally{pendingGoogle=false}
+}
+async function logoutCoins(){
+  try{await cloudAPI.a.signOut(cloudAPI.auth);cloudUser=null;if(mode==='info')switchProfile(null)}catch{cloudMessage('Не удалось выйти. Повтори попытку.')}
+}
+function useCoins(user,local){
+  if(profile?.google)return
+  switchProfile({name:local?.name||'Игрок',id:'google-'+user.uid,google:true})
+  if(local){
+    best=uniqueRecords([...best,...local.best]); ages={...local.ages,...ages};storeRecords()
+  }
+  syncCoins(true)
+}
+function combineCoins(value,local){
+  let data={}
+  try{data=JSON.parse(value)||{}}catch{}
+  const rows=uniqueRecords([...uniqueRecords(data.best),...local.best])
+  const history={}
+  for(const [score,level] of rows){
+    for(const entry of [data.ages?.[score],local.ages?.[score]]){
+      if(entry?.level===level && [entry.games,entry.levels].every(n=>Number.isSafeInteger(n)&&n>=0) && (!history[score]||history[score].games<entry.games))history[score]={level,games:entry.games,levels:entry.levels}
+    }
+  }
+  const name=typeof data.name==='string'&&data.name.trim()?data.name.slice(0,16):local.name
+  return {name,best:rows,ages:history}
+}
+let syncSeq=0
+async function syncCoins(refresh=false){
+  if(!profile?.google||!cloudAPI||!cloudUser||profile.id!=='google-'+cloudUser.uid)return
+  const seq=++syncSeq, active=profile, {d,db}=cloudAPI
+  const record=d.ref(db,'players/'+cloudUser.uid)
+  const local={name:profile.name,best:[...best],ages:{...ages}}
+  cloudMessage('Синхронизация…')
+  try{
+    const result=await d.runTransaction(record,value=>JSON.stringify(combineCoins(value,local)),{applyLocally:false})
+    if(seq!==syncSeq||active!==profile)return
+    const merged=combineCoins(result.snapshot.val(),local)
+    best=merged.best; ages=merged.ages; profile.name=merged.name
+    $('#accountName').textContent=profile.name
+    storeRecords()
+    cloudMessage('Сохранено в Google-профиле')
+    if(refresh && mode==='info' && $('#cloudStatus'))accountMenu()
+  }catch{if(active===profile)cloudMessage('Нет синхронизации. Нажми «Обновить».')}
+}
+window.addEventListener('online',()=>syncCoins())
+window.addEventListener('focus',()=>{if(mode==='menu'&&profile?.google)syncCoins()})
 accountButton.onclick = accountMenu
 function profileForm(create) {
   dialog('info',create?'Создать аккаунт':'Войти',
@@ -513,6 +623,7 @@ function show(m) {
   $('#pad').className = dual ? 'dual' : ''
   if (m === 'play') last = performance.now()
   mode = m;
+  if(m==='menu' && cloudUser && !profile && !pendingGoogle){useCoins(cloudUser);return}
   accountButton.hidden = m !== 'menu'
   $('#menu').hidden = m != 'menu';
   $('#modal').hidden = ['menu', 'play'].includes(m);
@@ -560,6 +671,7 @@ function saveSoloScore() {
   }
   ages = nextAges
   storeRecords()
+  syncCoins()
 }
 
 function storeRecords() {
@@ -1345,3 +1457,4 @@ document.addEventListener("keydown", (event) => {
         toggleFullscreen();
     }
 });
+if(location.protocol==='https:')prepareCoins()
