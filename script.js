@@ -797,7 +797,7 @@ function pause() {
   if(mode === 'play')dialog('pause', 'Пауза', (dual ? results() : 'Собрано монет — ' + players[0].score) + '<br>' + (limitSeconds ? 'Осталось ' : 'Прошло ') + clockText(clockValue()), ['Продолжить', () => show('play')], home);
   else if(mode === 'pause')show('play')
 }
-$('#pause').onclick = pause
+$('#pause').title = 'Пауза (E)'; $('#pause').onclick = pause
 window.onblur = () => {
   keys = {
   };
@@ -815,10 +815,10 @@ window.onkeydown = e => {
       else if(e.target.id === 'minutes' || e.target.id === 'seconds') confirmMinutes()
       else if(e.target.id === 'nick2') enterNames()
     }
-    if(e.key === 'KeyE')returnToMenu()
+    if (e.key === 'Escape') returnToMenu()
     return
   }
-  if(e.code === 'KeyE' && !e.repeat)pause();
+  if (e.code === 'KeyE' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) pause();
   keys[e.code] = true;
   if(e.code.startsWith('Arrow'))e.preventDefault()
 }
