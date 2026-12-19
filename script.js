@@ -386,12 +386,101 @@ function renderAccount(){
     accountLabel.append(photo)
   }catch{}
 }
+const settingsButton=document.createElement('button')
+settingsButton.type='button'
+settingsButton.textContent='⚙︎'
+settingsButton.title='Настройки'
+settingsButton.setAttribute('aria-label','Настройки')
+settingsButton.onclick=googleSettings
+$('#sound').before(settingsButton)
+accountStyle.textContent+=' #identityField{display:block;box-sizing:border-box;width:min(90%,20em);margin:.65em auto;padding:.55em;border:.15em solid #57ddff;border-radius:.7em;font:bold max(16px,1em) Arial;text-align:center;color:#12396a} #identityHint{display:block;font-size:.84em;color:#ffe989} #googleDetails{gap:.08em;font-size:.88em}'
 function googleSettings(){
-  if(!profile?.google || !cloudUser)return accountMenu()
-  dialog('info','Настройки','<span id="googleDetails"><small>Имя в Google</small><b id="googleName" dir="auto"></b><small>Аккаунт Google</small><b id="googleMail" dir="auto"></b></span>',
-    ['Назад',accountMenu],['Выйти из аккаунта',logoutCoins],home)
+  const p=profile
+  if(!p?.google || !cloudUser){
+    dialog('info','Настройки','Для единого никнейма на всех устройствах войди через Google.', ['Войти через Google',googleMenu],[on?'Выключить звук':'Включить звук',()=>{$('#sound').click();googleSettings()}],home)
+    return
+  }
+  if(!p.identity)return readIdentity(p,true)
+  dialog('info','Настройки','<span id="googleDetails"><small>Имя в игре</small><b id="chosenName" dir="auto"></b><small>Никнейм</small><b id="chosenNick" dir="auto"></b><small>Имя в Google</small><b id="googleName" dir="auto"></b><small>Аккаунт Google</small><b id="googleMail" dir="auto"></b></span>',
+    ['Изменить имя',()=>nameStep(p,p.identity.name)],['Выйти из аккаунта',logoutCoins],home)
+  $('#chosenName').textContent=p.identity.name
+  $('#chosenNick').textContent='@'+p.identity.nick
   $('#googleName').textContent=cloudUser.displayName || 'Не указано'
   $('#googleMail').textContent=cloudUser.email || 'Не указана'
+}
+function identityActive(p){return p===profile && p.google && p.id==='google-'+cloudUser?.uid}
+function acceptIdentity(p,value){
+  p.identity=value
+  p.name=value.nick
+  renderAccount()
+}
+async function readIdentity(p,explicit=false){
+  if(!identityActive(p))return
+  const request=p.request=(p.request||0)+1
+  if(explicit)dialog('info','Настройки','<span id="identityLoading">Загрузка профиля…</span>',home)
+  const {d,db}=cloudAPI
+  const active=()=>identityActive(p)&&request===p.request
+  const visible=()=>explicit ? mode==='info'&&$('#identityLoading') : mode==='menu'
+  try{
+    const value=(await d.get(d.ref(db,'identities/'+cloudUser.uid))).val()
+    if(!active())return
+    if(value){acceptIdentity(p,value);if(explicit&&visible())googleSettings();return}
+    p.needsName=true
+    if(visible())nameStep(p)
+  }catch{
+    if(active()&&visible())dialog('info','Настройки','Не удалось загрузить профиль. Проверь интернет.', ['Повторить',googleSettings],['Выйти',logoutCoins],home)
+  }
+}
+function identityForm(title,placeholder,value,max,hint,submit,back){
+  dialog('info',title,'<input id="identityField" dir="auto" autocomplete="off" spellcheck="false"><span role="status" id="identityHint"></span>',[max===32&&!profile.identity?'Далее':'Сохранить',send],back)
+  const field=$('#identityField'),note=$('#identityHint'),buttons=$('#actions').querySelectorAll('button')
+  field.placeholder=placeholder;field.setAttribute('aria-label',placeholder);field.maxLength=max;field.value=value;note.textContent=hint
+  function send(){
+    if(field.disabled)return
+    submit(field.value.trim().normalize('NFC'),message=>{if(field.isConnected){note.textContent=message;field.focus()}},async action=>{
+      field.disabled=true;buttons.forEach(b=>b.disabled=true);note.textContent='Сохраняем…'
+      try{await action()}finally{field.disabled=false;buttons.forEach(b=>b.disabled=false)}
+    })
+  }
+  field.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.preventDefault();e.stopPropagation();send()}}
+  if(!matchMedia('(pointer: coarse)').matches)field.focus()
+}
+function nameStep(p,value='',nick=''){
+  if(!identityActive(p))return
+  p.needsName=false
+  identityForm('Как вас называть?','Ваше имя',value,32,'Можно указать любое имя для игры.',(name,warn,busy)=>{
+    if(!name)return warn('Введите имя.')
+    if(!p.identity)return nickStep(p,name,nick)
+    busy(async()=>{
+      const {d,db}=cloudAPI
+      try{await d.set(d.ref(db,'identities/'+cloudUser.uid+'/name'),name);if(identityActive(p)){p.identity.name=name;googleSettings()}}
+      catch{warn('Не удалось изменить имя. Попробуйте ещё раз.')}
+    })
+  },p.identity?['Назад',googleSettings]:['Выйти',logoutCoins])
+}
+function nickStep(p,name,nick){
+  identityForm('Ваш никнейм','Никнейм',nick,16,'От 2 до 16 символов. Русские или английские буквы, цифры и _. Ник закрепится за аккаунтом.',(nick,warn,busy)=>{
+    if(!/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(nick))return warn('Нужно 2–16 букв, цифр или знаков _. Без пробелов.')
+    if(!identityActive(p))return
+    busy(async()=>{
+      const {d,db}=cloudAPI,uid=cloudUser.uid,identity={name,nick}
+      try{
+        await d.update(d.ref(db),{['identities/'+uid]:identity,['handles/'+nick.toLowerCase()]:uid})
+        if(identityActive(p)){acceptIdentity(p,identity);show('menu')}
+      }catch(err){
+        if(!identityActive(p))return
+        if(/permission.denied/i.test(err.code+' '+err.message)){
+          try{
+            const current=(await d.get(d.ref(db,'identities/'+uid))).val()
+            if(!identityActive(p))return
+            if(current){acceptIdentity(p,current);googleSettings();return}
+            return warn('Такой никнейм уже занят. Выберите другой.')
+          }catch{}
+        }
+        warn('Не удалось сохранить ник. Проверьте интернет.')
+      }
+    })
+  },['Назад',()=>nameStep(p,name,$('#identityField').value)])
 }
 function switchProfile(next) {
   profile = next
@@ -403,9 +492,10 @@ function switchProfile(next) {
 let cloudAPI, cloudReady, cloudStatus = '', cloudUser, pendingGoogle
 function accountMenu() {
   if (profile?.google) {
+    if(!profile.identity)return readIdentity(profile,true)
     dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br><span id="cloudStatus"></span>',
-      ['Мои рекорды',()=>$('#records').onclick()], ['Настройки',googleSettings], ['Обновить',()=>syncCoins(true)], home)
-    $('#profileTitle').textContent=profile.name==='Игрок' ? (cloudUser?.displayName || 'Google') : profile.name
+      ['Мои рекорды',()=>$('#records').onclick()], ['Обновить',()=>syncCoins(true)], home)
+    $('#profileTitle').textContent=profile.identity ? '@'+profile.identity.nick : (cloudUser?.displayName || 'Google')
     $('#cloudStatus').textContent=cloudStatus
     return
   }
@@ -436,7 +526,7 @@ function prepareCoins(){
       if(profile?.google && profile.id!=='google-'+user?.uid){
         profile=null
         renderAccount()
-        if($('#googleDetails') || $('#cloudStatus'))show('menu')
+        if($('#googleDetails') || $('#cloudStatus') || $('#identityField') || $('#identityLoading'))show('menu')
         loadRecords()
       }
       if(!user || pendingGoogle || profile)return
@@ -485,6 +575,7 @@ function useCoins(user,local){
   if(local){
     best=uniqueRecords([...best,...local.best]); ages={...local.ages,...ages};storeRecords()
   }
+  readIdentity(profile)
   syncCoins(true)
 }
 function combineCoins(value,local){
@@ -511,7 +602,7 @@ async function syncCoins(refresh=false){
     const result=await d.runTransaction(record,value=>JSON.stringify(combineCoins(value,local)),{applyLocally:false})
     if(seq!==syncSeq||active!==profile)return
     const merged=combineCoins(result.snapshot.val(),local)
-    best=merged.best; ages=merged.ages; profile.name=merged.name
+    best=merged.best; ages=merged.ages; profile.name=profile.identity?.nick || merged.name
     renderAccount()
     storeRecords()
     cloudMessage('Сохранено в Google-профиле')
@@ -664,6 +755,8 @@ function show(m) {
   if (m === 'play') last = performance.now()
   mode = m;
   if(m==='menu' && cloudUser && !profile && !pendingGoogle){useCoins(cloudUser);return}
+  settingsButton.hidden = m !== 'menu'
+  if(m==='menu' && profile?.needsName){nameStep(profile);return}
   accountButton.hidden = m !== 'menu'
   $('#menu').hidden = m != 'menu';
   $('#modal').hidden = ['menu', 'play'].includes(m);
@@ -927,6 +1020,7 @@ function askNames() {
     $('#color'+i).oninput = e => setColor(i,e.target.value)
   }
   $('#actions').children[1].id = 'skip'
+  if(profile?.identity)$('#nick1').value=profile.identity.nick
   if (!window.matchMedia?.('(any-pointer: coarse)').matches) $('#nick1').focus()
 }
 
