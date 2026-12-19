@@ -815,7 +815,7 @@ window.onkeydown = e => {
       else if(e.target.id === 'minutes' || e.target.id === 'seconds') confirmMinutes()
       else if(e.target.id === 'nick2') enterNames()
     }
-    if (e.key === 'Escape') returnToMenu()
+    if (e.key === 'KeyE') returnToMenu()
     return
   }
   if (e.code === 'KeyE' && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) pause();
