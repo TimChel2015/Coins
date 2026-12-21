@@ -4,6 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Лови сокровища!</title>
+  <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff993%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23ffcf21%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff8b00%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%23132851%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M3%2029V20Q3%207%2017%207H47Q61%207%2061%2020V29Z%22%2F%3E%3Cpath%20fill%3D%22url(%23g)%22%20d%3D%22M4%2029H60V52Q60%2058%2054%2058H10Q4%2058%204%2052Z%22%2F%3E%3C%2Fg%3E%3Cpath%20fill%3D%22%23ba4117%22%20d%3D%22M15%2026V19Q15%2012%2020%2012H44Q49%2012%2049%2019V26ZM14%2034H50V53H14Z%22%2F%3E%3Cpath%20fill%3D%22%23ef7022%22%20d%3D%22M16%2017Q17%2012%2021%2012H43Q47%2012%2048%2017ZM14%2036H50V41H14Z%22%2F%3E%3Cpath%20fill%3D%22url(%23g)%22%20stroke%3D%22%2365260e%22%20stroke-width%3D%222%22%20d%3D%22M21%2024H43V40L32%2047L21%2040Z%22%2F%3E%3Cpath%20fill%3D%22%2312efff%22%20stroke%3D%22%23083f80%22%20stroke-width%3D%222%22%20d%3D%22M32%2027L40%2033L32%2042L24%2033Z%22%2F%3E%3Cpath%20fill%3D%22white%22%20d%3D%22M50%200L53%209L62%2012L53%2015L50%2024L47%2015L38%2012L47%209Z%22%2F%3E%3C%2Fsvg%3E">
+  <style>
+    /* Gold slider and deep blue channel for all scrolling game panels. */
+    @media (forced-colors: none) {
+      @supports not selector(::-webkit-scrollbar) {
+        #modal, #modal * { scrollbar-color: #ffcf30 #072e60; }
+      }
+      #modal::-webkit-scrollbar, #modal *::-webkit-scrollbar {
+        width: 14px; height: 14px;
+      }
+      #modal::-webkit-scrollbar-track, #modal *::-webkit-scrollbar-track {
+        margin: 12px;
+        background: #072e60;
+        border-radius: 20px;
+        box-shadow: inset 0 0 0 1px #558cc0, inset 0 2px 4px #031a3c;
+      }
+      #modal::-webkit-scrollbar-thumb, #modal *::-webkit-scrollbar-thumb {
+        border: 2px solid #072e60;
+        border-radius: 20px;
+        min-height: 34px;
+        background: linear-gradient(90deg,#fff58c,#ffcc26 48%,#ff9900);
+        box-shadow: inset 0 2px #fffbd1, inset 0 -2px #dd7100;
+      }
+      #modal::-webkit-scrollbar-thumb:hover, #modal *::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(90deg,#fffccd,#ffe555,#ffb600);
+      }
+      #modal::-webkit-scrollbar-thumb:active, #modal *::-webkit-scrollbar-thumb:active {
+        background: #ffab0a;
+      }
+      #modal::-webkit-scrollbar-corner, #modal *::-webkit-scrollbar-corner { background: transparent; }
+    }
+  </style>
   <script>
     // Request a fresh pair of assets on every online launch, including an automatic refresh.
     const coinsRevision = location.protocol === 'https:' ? '?v=' + Date.now() : ''
