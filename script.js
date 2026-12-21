@@ -1548,11 +1548,14 @@ function update(dt) {
 
 function intro(t) {
   for(let [a, b, k, z, r] of [[207, 158, 0, 1.65, -.3], [808, 233, 3, 1.75, .24], [134, 306, 1, 1.7, -.26], [856, 365, 2, 1.42, .3], [291, 365, 5, 1.16, -.3], [692, 106, 4, 1.4, .29], [718, 400, 0, 1.4, .2]])at(a, b + 7*Math.sin(t*2 + a), z, () => sprite(k), r)
+  c.save()
+  c.direction = rtlGame ? 'rtl' : 'ltr'
   for(let [str, y, size] of [[(words[197]), 152, 102], [(words[198]), 242, 83]]) {
     label(str, 500, y + 9, size, '#10366c', '#10366c', 17);
     label(str, 500, y, size, 'white', '#125092', 15);
     label(str, 500, y, size, grad(y-size*.74, y, '#fffba8', '#ffdb24', '#ff8e09'), '#fffde5', 5)
   }
+  c.restore()
   at(500, 516, 1.38, () => {
     basket(0, 0, false)
     c.save()
