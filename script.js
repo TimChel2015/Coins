@@ -1,3 +1,328 @@
+// Language packs: Russian, Uzbek and English, plus 47 core menus.
+const phrases = [
+  ["Изумрудный дождь","Zumrad yomg‘iri","Emerald rain"],
+  ["Изумруды чаще · +20 за камень","Zumradlar ko‘proq · har biri +20","More emeralds · +20 each"],
+  ["Алмазная бухта","Olmos ko‘rfazi","Diamond bay"],
+  ["Алмазы чаще · +10 за алмаз","Olmoslar ko‘proq · har biri +10","More diamonds · +10 each"],
+  ["Золотое лето","Oltin yoz","Golden summer"],
+  ["Каждая монета даёт +3","Har bir tanga +3","Each coin gives +3"],
+  ["Северное сияние","Shimol yog‘dusi","Northern lights"],
+  ["Падение на 25% медленнее","Buyumlar 25% sekinroq tushadi","Items fall 25% slower"],
+  ["Звёздная ночь","Yulduzli tun","Starry night"],
+  ["Звёзды чаще · +20 за звезду","Yulduzlar ko‘proq · har biri +20","More stars · +20 each"],
+  ["с","s","s"],
+  ["События","Hodisalar","Events"],
+  ["Через 25 секунд начнётся случайное событие.","25 soniyadan so‘ng tasodifiy hodisa boshlanadi.","A random event starts in 25 seconds."],
+  ["Бонус действует 16 секунд для всех игроков.","Bonus barcha o‘yinchilarga 16 soniya amal qiladi.","The bonus lasts 16 seconds for everyone."],
+  ["Между событиями — 25 секунд обычной игры.","Hodisalar orasida 25 soniya bor.","Events are 25 seconds apart."],
+  ["Мой профиль","Profilim","My profile"],
+  ["Аккаунт","Hisob","Account"],
+  ["Настройки","Sozlamalar","Settings"],
+  ["Для единого никнейма на всех устройствах войди через Google.","Barcha qurilmalarda bir xil taxallus uchun Google orqali kiring.","Sign in with Google to use one nickname on all devices."],
+  ["Войти через Google","Google orqali kirish","Sign in with Google"],
+  ["Выключить звук","Ovozni o‘chirish","Mute"],
+  ["Включить звук","Ovozni yoqish","Unmute"],
+  ["Имя в игре","O‘yindagi ism","In-game name"],
+  ["Никнейм","Taxallus","Nickname"],
+  ["Имя в Google","Google’dagi ism","Google name"],
+  ["Аккаунт Google","Google hisobi","Google account"],
+  ["Изменить имя","Ismni o‘zgartirish","Change name"],
+  ["Выйти из аккаунта","Hisobdan chiqish","Sign out"],
+  ["Не указано","Kiritilmagan","Not provided"],
+  ["Не указана","Kiritilmagan","Not provided"],
+  ["Загрузка профиля…","Profil yuklanmoqda…","Loading profile…"],
+  ["Не удалось загрузить профиль. Проверь интернет.","Profil yuklanmadi. Internetni tekshiring.","Could not load profile. Check your connection."],
+  ["Повторить","Qayta urinish","Retry"],
+  ["Выйти","Chiqish","Sign out"],
+  ["Далее","Keyingi","Next"],
+  ["Сохранить","Saqlash","Save"],
+  ["Сохраняем…","Saqlanmoqda…","Saving…"],
+  ["Как вас называть?","Sizni nima deb chaqiraylik?","What should we call you?"],
+  ["Ваше имя","Ismingiz","Your name"],
+  ["Можно указать любое имя для игры.","Istalgan o‘yin ismini yozing.","Choose any name for the game."],
+  ["Введите имя.","Ism kiriting.","Enter a name."],
+  ["Не удалось изменить имя. Попробуйте ещё раз.","Ism o‘zgarmadi. Qayta urinib ko‘ring.","Could not change name. Try again."],
+  ["Назад","Orqaga","Back"],
+  ["Ваш никнейм","Taxallusingiz","Your nickname"],
+  ["От 2 до 16 символов. Русские или английские буквы, цифры и _. Ник закрепится за аккаунтом.","2–16 ta belgi. Lotin yoki rus harflari, raqamlar va _. Taxallus hisobga biriktiriladi.","Use 2–16 English or Russian letters, digits or _. Your nickname stays with this account."],
+  ["Нужно 2–16 букв, цифр или знаков _. Без пробелов.","2–16 ta harf, raqam yoki _. Bo‘sh joysiz.","Use 2–16 letters, digits or _. No spaces."],
+  ["Такой никнейм уже занят. Выберите другой.","Bu taxallus band. Boshqasini tanlang.","Nickname taken. Pick another."],
+  ["Не удалось сохранить ник. Проверьте интернет.","Taxallus saqlanmadi. Internetni tekshiring.","Could not save nickname. Check your connection."],
+  ["Лучший счёт —","Eng yaxshi natija —","Best score —"],
+  ["Мои рекорды","Rekordlarim","My records"],
+  ["Обновить","Yangilash","Refresh"],
+  ["Профиль на этом устройстве.","Profil shu qurilmada saqlanadi.","Profile on this device."],
+  ["Google — один профиль на телефоне и компьютере.","Google orqali telefon va kompyuterda bitta profil ishlating.","Use one Google profile on your phone and computer."],
+  ["Вход по PIN работает только в этом браузере.","PIN faqat shu brauzerda ishlaydi.","PIN works only in this browser."],
+  ["Войти по PIN","PIN orqali kirish","Sign in with PIN"],
+  ["Создать аккаунт","Hisob yaratish","Create account"],
+  ["Подключение к Google…","Google’ga ulanmoqda…","Connecting to Google…"],
+  ["Нет соединения","Aloqa yo‘q","Offline"],
+  ["Проверь интернет и доступ к Google.","Internet va Google’ga ulanishni tekshiring.","Check your connection to Google."],
+  ["Вход через Google","Google orqali kirish","Google sign-in"],
+  ["Перенести ник и рекорды с этого устройства? Местная копия сохранится. PIN не передаётся.","Taxallus va rekordlar ko‘chirilsinmi? Mahalliy nusxa qoladi. PIN yuborilmaydi.","Copy nickname and records? Your local copy stays. Your PIN is never sent."],
+  ["Перенести","Ko‘chirish","Copy"],
+  ["Без переноса","Ko‘chirmaslik","Skip transfer"],
+  ["Вход не завершён","Kirish tugallanmadi","Sign-in incomplete"],
+  ["Разреши всплывающие окна для игры.","O‘yin uchun qalqib chiquvchi oynalarga ruxsat bering.","Allow pop-ups for this game."],
+  ["Проверь подключение или выбери аккаунт ещё раз.","Internetni tekshiring yoki hisobni qayta tanlang.","Check your connection or select your account again."],
+  ["Не удалось выйти. Повтори попытку.","Chiqib bo‘lmadi. Qayta urining.","Sign-out failed. Try again."],
+  ["Игрок","O‘yinchi","Player"],
+  ["Синхронизация…","Sinxronlanmoqda…","Syncing…"],
+  ["Сохранено в Google-профиле","Google profilida saqlandi","Saved to your Google profile"],
+  ["Нет синхронизации. Нажми «Обновить».","Sinxronlanmadi. «Yangilash»ni bosing.","Sync failed. Tap Refresh."],
+  ["Войти","Kirish","Sign in"],
+  ["PIN-код","PIN-kod","PIN"],
+  ["Только для этой игры и этого браузера.","Faqat shu o‘yin va brauzer uchun.","Only for this game and browser."],
+  ["Создать","Yaratish","Create"],
+  ["Никнейм должен содержать от 2 до 16 символов.","Taxallus 2–16 belgidan iborat bo‘lsin.","Nickname must be 2–16 characters."],
+  ["Введи от 4 до 8 цифр.","4–8 ta raqam kiriting.","Enter 4–8 digits."],
+  ["Секунду…","Kuting…","One moment…"],
+  ["Такой ник уже есть. Войди или выбери другой.","Taxallus band. Kiring yoki boshqasini tanlang.","Nickname taken. Sign in or pick another."],
+  ["В этом браузере нет такого профиля.","Bu brauzerda bunday profil yo‘q.","Profile not found in this browser."],
+  ["Неверный PIN-код.","PIN noto‘g‘ri.","Incorrect PIN."],
+  ["Открой игру по HTTPS и разреши хранение данных сайта.","HTTPS orqali oching va sayt ma’lumotlarini saqlashga ruxsat bering.","Use HTTPS and allow site storage."],
+  ["В меню","Menyuga","Main menu"],
+  ["Играть заново","Yana o‘ynash","Play again"],
+  ["🏆 Мои рекорды","🏆 Rekordlarim","🏆 My records"],
+  ["Последняя игра","Oxirgi o‘yin","Last game"],
+  ["игру","o‘yin","game"],
+  ["игры","o‘yin","games"],
+  ["игр","o‘yin","games"],
+  ["назад","oldin","ago"],
+  ["Сыграй, чтобы установить первый рекорд!","Birinchi rekord uchun o‘ynang!","Play to set your first record!"],
+  ["Место","O‘rin","Rank"],
+  ["Монеты","Tangalar","Coins"],
+  ["Уровень","Bosqich","Level"],
+  ["Когда","Qachon","When"],
+  ["Уровней пройдено","O‘tilgan bosqichlar","Levels passed"],
+  ["с тех пор","o‘shandan beri","since then"],
+  ["Рекорды доступны до закрытия игры.","Rekordlar faqat o‘yin yopilguncha saqlanadi.","Records last until the game closes."],
+  ["Обычная","Oddiy","Common"],
+  ["🪙 Монета","🪙 Tanga","🪙 Coin"],
+  ["+1 монета","+1 tanga","+1 coin"],
+  ["Необычная","Noodatiy","Uncommon"],
+  ["💣 Бомба","💣 Bomba","💣 Bomb"],
+  ["−2 монеты, −1 жизнь","−2 tanga, −1 jon","−2 coins, −1 life"],
+  ["Редкая","Noyob","Rare"],
+  ["❄️ Ледяная монета","❄️ Muz tanga","❄️ Ice coin"],
+  ["Замедление на 5 с","5 soniya sekinlashuv","Slow motion for 5 s"],
+  ["Эпическая","Epik","Epic"],
+  ["💰 Мешок золота","💰 Oltin xalta","💰 Gold bag"],
+  ["+3 монеты","+3 tanga","+3 coins"],
+  ["Легендарная","Afsonaviy","Legendary"],
+  ["💎 Алмаз","💎 Olmos","💎 Diamond"],
+  ["+5 монет","+5 tanga","+5 coins"],
+  ["Мифическая","Asotiriy","Mythic"],
+  ["❤️ Сердечко","❤️ Yurak","❤️ Heart"],
+  ["+1 жизнь","+1 jon","+1 life"],
+  ["Божественная","Ilohiy","Divine"],
+  ["⭐ Звезда","⭐ Yulduz","⭐ Star"],
+  ["+10 монет","+10 tanga","+10 coins"],
+  ["Небесная","Samoviy","Celestial"],
+  ["🟢 Изумруд","🟢 Zumrad","🟢 Emerald"],
+  ["+15 монет","+15 tanga","+15 coins"],
+  ["Ультраредкая","O‘ta noyob","Ultra rare"],
+  ["💣 Мегабомба","💣 Megabomba","💣 Mega bomb"],
+  ["−10 монет, −3 жизни","−10 tanga, −3 jon","−10 coins, −3 lives"],
+  ["Коснись поля, веди пальцем или щёлкни мышью. Клавиши — ← → или A / D.","Barmoq, sichqoncha, ← → yoki A / D bilan boshqaring.","Tap, drag, click or use ← → or A / D."],
+  ["Вдвоём управляйте каждый на своей половине.","Har kim o‘z tomonida o‘ynaydi.","Each player controls their own side."],
+  ["Предмет","Buyum","Item"],
+  ["Редкость","Noyoblik","Rarity"],
+  ["Базовый шанс","Ehtimol","Chance"],
+  ["Эффект","Ta’sir","Effect"],
+  ["Предметы и корзины ускоряются каждую секунду.","Buyumlar va savatlar har soniya tezlashadi.","Items and baskets speed up every second."],
+  ["Когда закончатся жизни, раунд завершится.","Jonlar tugasa, o‘yin tugaydi.","The round ends when lives run out."],
+  ["Играть против ИИ","AI bilan","Play vs AI"],
+  ["Выбери сложность от 1 до 5.","1 dan 5 gacha qiyinlikni tanlang.","Choose a difficulty from 1 to 5."],
+  ["1 — легко, 5 — очень сложно.","1 — oson, 5 — juda qiyin.","1 — easy, 5 — very hard."],
+  ["Ты слева • A / D, стрелки или касание.","Siz chapdasiz • A / D, strelkalar yoki barmoq.","You play on the left • A / D, arrows or touch."],
+  ["ИИ • Сложность","AI • Qiyinlik","AI • Difficulty"],
+  ["Время игры","O‘yin vaqti","Game time"],
+  ["Без лимита секундомер идёт от нуля.","Cheksiz rejimda vaqt noldan boshlanadi.","Unlimited time counts up from zero."],
+  ["С таймером раунд закончится на 00:00.","Taymer 00:00 ga yetganda o‘yin tugaydi.","Countdown ends the round at 00:00."],
+  ["В обоих режимах следи за жизнями.","Ikkala rejimda ham jonlarni kuzating.","Watch your lives in both modes."],
+  ["∞ Без лимита","∞ Cheksiz","∞ Unlimited"],
+  ["Обратный отсчёт","Taymer","Countdown"],
+  ["Минуты","Daqiqa","Minutes"],
+  ["Секунды","Soniya","Seconds"],
+  ["Дальше","Keyingi","Next"],
+  ["Начать игру","Boshlash","Start game"],
+  ["Минуты и секунды — от 0 до 59.","Daqiqa va soniyalar 0 dan 59 gacha.","Minutes and seconds must be 0–59."],
+  ["Секунды — целое число от 0 до 59.","Soniyalar 0–59 oralig‘ida butun son bo‘lsin.","Seconds must be a whole number from 0 to 59."],
+  ["Минуты — целое число от 0 до 59.","Daqiqalar 0–59 oralig‘ida butun son bo‘lsin.","Minutes must be a whole number from 0 to 59."],
+  ["Тебе требуется 1 минута","Kamida 1 daqiqa kerak","At least 1 minute required"],
+  ["Ты","Siz","You"],
+  ["ИИ ·","AI ·","AI ·"],
+  ["Игрок 1","1-o‘yinchi","Player 1"],
+  ["Игрок 2","2-o‘yinchi","Player 2"],
+  ["Красный","Qizil","Red"],
+  ["Оранжевый","To‘q sariq","Orange"],
+  ["Жёлтый","Sariq","Yellow"],
+  ["Зелёный","Yashil","Green"],
+  ["Голубой","Havorang","Sky blue"],
+  ["Синий","Ko‘k","Blue"],
+  ["Фиолетовый","Binafsha","Purple"],
+  ["Розовый","Pushti","Pink"],
+  ["Бирюзовый","Feruza","Turquoise"],
+  ["Салатовый","Och yashil","Lime"],
+  ["Малиновый","Malina","Crimson"],
+  ["Золотой","Oltin","Gold"],
+  ["Коричневый","Jigarrang","Brown"],
+  ["Серый","Kulrang","Grey"],
+  ["Белый","Oq","White"],
+  ["Чёрный","Qora","Black"],
+  ["Цвет игрока","O‘yinchi rangi","Player colour"],
+  ["Свой цвет","Boshqa rang","Custom colour"],
+  ["На двоих","Ikki kishi","Two players"],
+  ["Введите имена или оставьте поля пустыми.","Ismlarni kiriting yoki bo‘sh qoldiring.","Enter names or leave the fields blank."],
+  ["Слева · A / D","Chap · A / D","Left · A / D"],
+  ["Справа · ← / →","O‘ng · ← / →","Right · ← / →"],
+  ["Побеждает тот, кто собрал больше монет.","Eng ko‘p tanga yig‘gan g‘olib bo‘ladi.","Most coins wins."],
+  ["Начать матч","Boshlash","Start match"],
+  ["Пропустить","O‘tkazish","Skip"],
+  ["Пауза","Tanaffus","Pause"],
+  ["Собрано монет —","Yig‘ilgan tangalar —","Coins collected —"],
+  ["Осталось","Qoldi","Time left"],
+  ["Прошло","O‘tdi","Elapsed"],
+  ["Продолжить","Davom etish","Resume"],
+  ["Пауза (E)","Tanaffus (E)","Pause (E)"],
+  ["Ур.","Bosqich","Lv."],
+  ["❄ 5 с","❄ 5 s","❄ 5 s"],
+  ["В игре","O‘yin vaqti","Time played"],
+  ["Ничья!","Durang!","Draw!"],
+  ["Время вышло! 00:00","Vaqt tugadi! 00:00","Time’s up! 00:00"],
+  ["Реванш","Qayta o‘ynash","Rematch"],
+  ["Игра окончена","O‘yin tugadi","Game over"],
+  ["Монеты —","Tangalar —","Coins —"],
+  ["•　Уровень","• Bosqich","• Level"],
+  ["🏆 Лучшие результаты","🏆 Eng yaxshi natijalar","🏆 Best scores"],
+  ["ЛОВИ","XAZINA","CATCH"],
+  ["СОКРОВИЩА!","TUTING!","TREASURE!"],
+  ["Приглашения недоступны. Обнови профиль.","Takliflar ishlamayapti. Profilni yangilang.","Invitations unavailable. Refresh your profile."],
+  ["Приглашение","Taklif","Invitation"],
+  ["зовёт тебя играть!","sizni o‘yinga taklif qildi!","invited you to play!"],
+  ["Хочешь сыграть вместе?","Birga o‘ynaysizmi?","Play together?"],
+  ["Твоя корзина справа.","Savatingiz o‘ngda.","Your basket is on the right."],
+  ["Принять","Qabul qilish","Accept"],
+  ["Отклонить","Rad etish","Decline"],
+  ["Играть с друзьями","Do‘stlar bilan","With friends"],
+  ["Для приглашений по никнейму оба игрока должны войти через Google и выбрать ник.","Ikkala o‘yinchi Google orqali kirib, taxallus tanlashi kerak.","Both players must sign in with Google and choose a nickname."],
+  ["Как играть вдвоём","Ikki kishilik o‘yin","Two-player guide"],
+  ["Твой ник —","Taxallusingiz —","Your nickname —"],
+  ["Введи ник друга. Пусть он откроет главное меню.","Do‘stingiz taxallusini yozing. U bosh menyuni ochsin.","Enter your friend’s nickname. Ask them to open the main menu."],
+  ["Пригласить","Taklif qilish","Invite"],
+  ["Введите ник из 2–16 букв, цифр или знаков _.","2–16 ta harf, raqam yoki _ kiriting.","Use 2–16 letters, digits or underscores."],
+  ["Это твой ник. Укажи ник друга.","Bu sizning taxallusingiz. Do‘stingiznikini kiriting.","That’s your nickname. Enter your friend’s instead."],
+  ["Отправляем приглашение…","Taklif yuborilmoqda…","Sending invitation…"],
+  ["Отменить","Bekor qilish","Cancel"],
+  ["Не удалось отправить приглашение. Проверь интернет.","Taklif yuborilmadi. Internetni tekshiring.","Invitation failed. Check your connection."],
+  ["Ждём ответа от @","Javob kutilmoqda — @","Waiting for @"],
+  [". Приглашение действует 90 секунд.",". Taklif 90 soniya amal qiladi.",". Invitation expires in 90 seconds."],
+  ["Приглашение отклонено","Taklif rad etildi","Invitation declined"],
+  ["Друг не принял приглашение.","Do‘stingiz taklifni qabul qilmadi.","Your friend declined."],
+  ["Позвать другого","Boshqasini taklif qilish","Invite someone else"],
+  ["Время ожидания истекло. Попробуй ещё раз.","Vaqt tugadi. Qayta urining.","Timed out. Try again."],
+  ["Проверь ник друга. Возможно, приглашение уже отправлено.","Taxallusni tekshiring. Taklif allaqachon yuborilgan bo‘lishi mumkin.","Check the nickname. An invitation may already be pending."],
+  ["За одним компьютером","Bitta kompyuterda","On one computer"],
+  ["Выберите «На двоих». Слева — A и D, справа — ← и →. На телефоне ведите пальцами по своим половинам.","«Ikki kishi»ni tanlang. Chapda A va D, o‘ngda ← va →. Telefonda har kim o‘z tomonida barmog‘ini yurgizadi.","Choose Two players. Left uses A and D, right uses ← and →. On a phone, drag on your own side."],
+  ["На разных устройствах","Alohida qurilmalarda","On separate devices"],
+  ["Войдите через Google. Нажми «Играть с друзьями», введи ник друга и нажми «Пригласить». Другу нужно принять вызов в главном меню. Ты слева, друг справа. Каждый может пользоваться стрелками, A и D или касанием.","Google orqali kiring. «Do‘stlar bilan»ni tanlang, do‘stingiz taxallusini yozib, «Taklif qilish»ni bosing. Do‘stingiz bosh menyuda taklifni qabul qiladi. Siz chapda, do‘stingiz o‘ngda. A va D, strelkalar yoki barmoq bilan o‘ynang.","Sign in with Google. Choose With friends, enter a nickname and tap Invite. Your friend accepts in the main menu. You play on the left, your friend on the right. Use arrows, A and D or touch."],
+  ["Победа","G‘olib","Winner"],
+  ["— у кого больше монет, когда закончатся жизни у одного игрока или истечёт таймер. Пауза — E.","— vaqt yoki bir o‘yinchining jonlari tugaganda ko‘proq tanga yig‘gan o‘yinchi. Tanaffus — E.","— whoever has the most coins when time or either player’s lives run out. Press E to pause."],
+  ["Как играть","Qoidalar","How to play"],
+  ["Лови сокровища и избегай бомб.","Xazinalarni tuting, bombalardan qoching.","Catch treasure and dodge bombs."],
+  ["Управление — A и D, стрелки или касание.","A va D, strelkalar yoki barmoq bilan boshqaring.","Use A and D, arrows or touch."],
+  ["Предметы и редкость","Buyumlar va noyoblik","Items and rarity"],
+  ["Предметы","Buyumlar","Items"],
+  ["Игра с друзьями","Do‘stlar bilan o‘yin","Play with friends"],
+  ["Попробовать снова","Qayta urinish","Try again"],
+  ["Подключаемся","Ulanish","Connecting"],
+  ["Приглашаем друга","Do‘stga taklif","Inviting a friend"],
+  ["Соединяемся через интернет…","Internet orqali ulanmoqda…","Connecting online…"],
+  ["Комната недоступна. Проверь интернет и попроси друга оставить игру открытой.","Xona topilmadi. Internetni tekshiring. Do‘stingiz o‘yinni yopmasin.","Room unavailable. Check your connection and ask your friend to keep the game open."],
+  ["Не удалось подключить PeerJS. Проверь доступ к интернету и открой игру в современном браузере.","PeerJS ishlamadi. Internetni tekshiring va zamonaviy brauzerdan foydalaning.","PeerJS unavailable. Check your connection and use a modern browser."],
+  ["Друг отключился от игры.","Do‘stingiz o‘yindan chiqdi.","Your friend disconnected."],
+  ["Соединение с другом потеряно. Отправьте новое приглашение.","Aloqa uzildi. Yangi taklif yuboring.","Connection lost. Send a new invitation."],
+  ["Ждём друга…","Do‘stingiz kutilmoqda…","Waiting for friend…"],
+  ["Полный экран","To‘liq ekran","Fullscreen"],
+  ["На одного","Bir kishi","Solo"],
+  ["Язык","Til","Language"],
+  ["Случайный язык","Tasodifiy til","Random language"],
+  ["Поиск","Qidirish","Search"],
+  ["Веди пальцем","Barmoq bilan suring","Drag to move"],
+  ["Игровое поле","O‘yin maydoni","Play field"],
+  ["Пауза и звук","Tanaffus va ovoz","Pause and sound"],
+  ["Звук","Ovoz","Sound"],
+  ["Никнейм друга","Do‘stingiz taxallusi","Friend’s nickname"],
+  ["Лови сокровища!","Xazina tuting!","Catch treasure!"],
+  ["От 2 до 16 символов","2–16 belgi","2–16 characters"],
+  ["От 4 до 8 цифр","4–8 raqam","4–8 digits"]
+]
+const menuPacks = [
+  ["uk","Українська","Мова","Один","Удвох","З друзями","Проти ШІ","Мої рекорди","Події","Як грати","Налаштування","Акаунт","У меню","Назад","Без ліміту","Таймер","Пауза","Продовжити","Грати знову","Почати","ЛОВИ","СКАРБИ!"],
+  ["he","עברית","שפה","יחיד","זוג","עם חברים","נגד המחשב","השיאים שלי","אירועים","איך משחקים","הגדרות","חשבון","לתפריט","חזרה","ללא הגבלה","ספירה לאחור","השהיה","המשך","משחק חדש","התחלה","תפסו","אוצרות!"],
+  ["ar","العربية","اللغة","فردي","لاعبان","مع الأصدقاء","ضد الحاسوب","أرقامي","الفعاليات","طريقة اللعب","الإعدادات","الحساب","القائمة","رجوع","بلا حدود","عد تنازلي","إيقاف مؤقت","متابعة","العب مجددًا","ابدأ","اجمع","الكنوز!"],
+  ["fr","Français","Langue","Solo","Duo","Entre amis","Contre l’IA","Mes records","Événements","Règles","Réglages","Compte","Menu","Retour","Illimité","Minuteur","Pause","Reprendre","Rejouer","Jouer","ATTRAPE","LES TRÉSORS !"],
+  ["de","Deutsch","Sprache","Solo","Zu zweit","Mit Freunden","Gegen KI","Rekorde","Events","Spielregeln","Einstellungen","Konto","Menü","Zurück","Unbegrenzt","Countdown","Pause","Weiter","Nochmal","Start","FANG","SCHÄTZE!"],
+  ["es","Español","Idioma","Solo","Dos jugadores","Con amigos","Contra IA","Mis récords","Eventos","Cómo jugar","Ajustes","Cuenta","Menú","Atrás","Sin límite","Cuenta atrás","Pausa","Continuar","Otra partida","Jugar","ATRAPA","TESOROS!"],
+  ["it","Italiano","Lingua","Singolo","In due","Con amici","Contro IA","Record","Eventi","Come giocare","Impostazioni","Account","Menu","Indietro","Illimitato","Conto alla rovescia","Pausa","Continua","Rigioca","Inizia","PRENDI","I TESORI!"],
+  ["pt","Português","Idioma","Solo","Em dupla","Com amigos","Contra IA","Recordes","Eventos","Como jogar","Configurações","Conta","Menu","Voltar","Sem limite","Contagem regressiva","Pausa","Continuar","Jogar de novo","Jogar","PEGUE","TESOUROS!"],
+  ["tr","Türkçe","Dil","Tek kişi","İki kişi","Arkadaşlarla","Yapay zekâ","Rekorlarım","Etkinlikler","Nasıl oynanır","Ayarlar","Hesap","Menü","Geri","Sınırsız","Geri sayım","Duraklat","Devam","Tekrar oyna","Başla","HAZİNE","YAKALA!"],
+  ["zh","中文","语言","单人","双人","和朋友玩","挑战电脑","我的纪录","活动","玩法","设置","账号","主菜单","返回","不限时","倒计时","暂停","继续","再玩一次","开始","接住","宝藏！"],
+  ["ja","日本語","言語","ひとり","ふたり","友達と遊ぶ","AI対戦","記録","イベント","遊び方","設定","アカウント","メニュー","戻る","無制限","タイマー","一時停止","再開","もう一度","開始","お宝を","キャッチ！"],
+  ["ko","한국어","언어","혼자","둘이서","친구와 함께","AI 대전","내 기록","이벤트","게임 방법","설정","계정","메뉴","뒤로","무제한","카운트다운","일시 정지","계속","다시 하기","시작","보물을","잡아라!"],
+  ["hi","हिन्दी","भाषा","अकेले","दो खिलाड़ी","दोस्तों के साथ","AI से खेलें","मेरे रिकॉर्ड","इवेंट","कैसे खेलें","सेटिंग्स","खाता","मेनू","वापस","असीमित","उलटी गिनती","विराम","जारी रखें","फिर खेलें","शुरू करें","खज़ाना","पकड़ो!"],
+  ["kk","Қазақша","Тіл","Жалғыз","Екеу","Достармен","ЖИ-мен","Рекордтар","Оқиғалар","Ереже","Баптаулар","Тіркелгі","Мәзір","Артқа","Шектеусіз","Кері санау","Үзіліс","Жалғастыру","Қайта ойнау","Бастау","ҚАЗЫНА","ЖИНА!"],
+  ["ky","Кыргызча","Тил","Жалгыз","Экөө","Достор менен","ЖИ менен","Рекорддор","Окуялар","Эреже","Жөндөөлөр","Аккаунт","Меню","Артка","Чексиз","Артка саноо","Тыным","Улантуу","Кайра ойноо","Баштоо","КАЗЫНА","ТОПТО!"],
+  ["tg","Тоҷикӣ","Забон","Танҳо","Дунафарӣ","Бо дӯстон","Бо компютер","Рекордҳо","Рӯйдодҳо","Қоидаҳо","Танзимот","Ҳисоб","Меню","Бозгашт","Бемаҳдуд","Ҳисоби баръакс","Таваққуф","Идома","Боз бозӣ кун","Оғоз","ГАНҶ","ҶАМЪ КУН!"],
+  ["az","Azərbaycanca","Dil","Tək","İki nəfər","Dostlarla","Süni zəka","Rekordlarım","Hadisələr","Qaydalar","Ayarlar","Hesab","Menyu","Geri","Limitsiz","Geri sayım","Fasilə","Davam","Yenidən oyna","Başla","XƏZİNƏ","TOPLA!"],
+  ["hy","Հայերեն","Լեզու","Մենակ","Երկուսով","Ընկերներով","ԱԲ-ի դեմ","Ռեկորդներ","Իրադարձություններ","Կանոններ","Կարգավորումներ","Հաշիվ","Մենյու","Հետ","Անսահման","Հետհաշվարկ","Դադար","Շարունակել","Կրկին խաղալ","Սկսել","ԲՌՆԻՐ","ԳԱՆՁԵՐԸ"],
+  ["ka","ქართული","ენა","ერთი","ორი","მეგობრებთან","AI-სთან","რეკორდები","მოვლენები","წესები","პარამეტრები","ანგარიში","მენიუ","უკან","ულიმიტო","უკუთვლა","პაუზა","გაგრძელება","თავიდან","დაწყება","დაიჭირე","განძი!"],
+  ["be","Беларуская","Мова","Адзін","Удваіх","З сябрамі","Супраць ШІ","Рэкорды","Падзеі","Як гуляць","Налады","Акаўнт","Меню","Назад","Без ліміту","Адлік","Паўза","Працягнуць","Гуляць зноў","Пачаць","ЛАВІ","СКАРБЫ!"],
+  ["pl","Polski","Język","Solo","We dwoje","Ze znajomymi","Przeciw AI","Rekordy","Wydarzenia","Jak grać","Ustawienia","Konto","Menu","Wstecz","Bez limitu","Odliczanie","Pauza","Wznów","Zagraj ponownie","Start","ŁAP","SKARBY!"],
+  ["nl","Nederlands","Taal","Solo","Samen","Met vrienden","Tegen AI","Records","Evenementen","Spelregels","Instellingen","Account","Menu","Terug","Onbeperkt","Aftellen","Pauze","Verder","Opnieuw","Start","VANG","SCHATTEN!"],
+  ["sv","Svenska","Språk","En spelare","Två spelare","Med vänner","Mot AI","Rekord","Händelser","Spelregler","Inställningar","Konto","Meny","Tillbaka","Obegränsat","Nedräkning","Paus","Fortsätt","Spela igen","Starta","FÅNGA","SKATTER!"],
+  ["no","Norsk","Språk","Alene","To spillere","Med venner","Mot KI","Rekorder","Hendelser","Spilleregler","Innstillinger","Konto","Meny","Tilbake","Ubegrenset","Nedtelling","Pause","Fortsett","Spill igjen","Start","FANG","SKATTER!"],
+  ["fi","Suomi","Kieli","Yksin","Kaksin","Kavereiden kanssa","Tekoäly","Ennätykset","Tapahtumat","Ohjeet","Asetukset","Tili","Valikko","Takaisin","Rajaton","Ajastin","Tauko","Jatka","Uudestaan","Aloita","NAPPAA","AARTEET!"],
+  ["da","Dansk","Sprog","Alene","To spillere","Med venner","Mod AI","Rekorder","Begivenheder","Sådan spiller du","Indstillinger","Konto","Menu","Tilbage","Ubegrænset","Nedtælling","Pause","Fortsæt","Spil igen","Start","FANG","SKATTE!"],
+  ["el","Ελληνικά","Γλώσσα","Μόνος","Δύο παίκτες","Με φίλους","Με AI","Ρεκόρ","Εκδηλώσεις","Οδηγίες","Ρυθμίσεις","Λογαριασμός","Μενού","Πίσω","Χωρίς όριο","Αντίστροφη μέτρηση","Παύση","Συνέχεια","Ξανά","Έναρξη","ΠΙΑΣΕ","ΘΗΣΑΥΡΟΥΣ!"],
+  ["cs","Čeština","Jazyk","Sám","Ve dvou","S přáteli","Proti AI","Rekordy","Události","Jak hrát","Nastavení","Účet","Menu","Zpět","Bez limitu","Odpočet","Pauza","Pokračovat","Hrát znovu","Start","CHYTEJ","POKLADY!"],
+  ["sk","Slovenčina","Jazyk","Sám","Dvaja","S priateľmi","Proti AI","Rekordy","Udalosti","Ako hrať","Nastavenia","Účet","Menu","Späť","Bez limitu","Odpočet","Pauza","Pokračovať","Hrať znova","Štart","CHYTAJ","POKLADY!"],
+  ["hu","Magyar","Nyelv","Egyedül","Ketten","Barátokkal","MI ellen","Rekordok","Események","Szabályok","Beállítások","Fiók","Menü","Vissza","Korlátlan","Visszaszámlálás","Szünet","Folytatás","Újra","Indítás","KAPD EL","A KINCSET!"],
+  ["ro","Română","Limbă","Solo","În doi","Cu prieteni","Contra AI","Recorduri","Evenimente","Reguli","Setări","Cont","Meniu","Înapoi","Fără limită","Cronometru","Pauză","Continuă","Joacă iar","Start","PRINDE","COMORI!"],
+  ["bg","Български","Език","Сам","За двама","С приятели","Срещу ИИ","Рекорди","Събития","Как се играе","Настройки","Профил","Меню","Назад","Без лимит","Обратно броене","Пауза","Продължи","Играй пак","Старт","ЛОВИ","СЪКРОВИЩА!"],
+  ["sr","Српски","Језик","Сам","У двоје","С пријатељима","Против ВИ","Рекорди","Догађаји","Упутство","Подешавања","Налог","Мени","Назад","Без лимита","Одбројавање","Пауза","Настави","Играј поново","Почни","ХВАТАЈ","БЛАГО!"],
+  ["hr","Hrvatski","Jezik","Sam","U dvoje","S prijateljima","Protiv AI","Rekordi","Događaji","Pravila","Postavke","Račun","Izbornik","Natrag","Bez limita","Odbrojavanje","Pauza","Nastavi","Igraj opet","Počni","HVATAJ","BLAGO!"],
+  ["lt","Lietuvių","Kalba","Vienas","Dviese","Su draugais","Prieš DI","Rekordai","Įvykiai","Taisyklės","Nustatymai","Paskyra","Meniu","Atgal","Be ribų","Laikmatis","Pauzė","Tęsti","Žaisti vėl","Pradėti","GAUDYK","LOBIUS!"],
+  ["lv","Latviešu","Valoda","Viens","Divatā","Ar draugiem","Pret MI","Rekordi","Notikumi","Noteikumi","Iestatījumi","Konts","Izvēlne","Atpakaļ","Bez limita","Taimeris","Pauze","Turpināt","Spēlēt vēl","Sākt","ĶER","DĀRGUMUS!"],
+  ["et","Eesti","Keel","Üksi","Kahekesi","Sõpradega","AI vastu","Rekordid","Sündmused","Reeglid","Seaded","Konto","Menüü","Tagasi","Piiramatu","Taimer","Paus","Jätka","Mängi uuesti","Alusta","PÜÜA","AARDEID!"],
+  ["th","ไทย","ภาษา","คนเดียว","สองคน","กับเพื่อน","สู้กับ AI","สถิติ","กิจกรรม","วิธีเล่น","ตั้งค่า","บัญชี","เมนู","กลับ","ไม่จำกัด","นับถอยหลัง","หยุด","เล่นต่อ","เล่นอีกครั้ง","เริ่ม","รับ","สมบัติ!"],
+  ["vi","Tiếng Việt","Ngôn ngữ","Một người","Hai người","Cùng bạn","Đấu AI","Kỷ lục","Sự kiện","Cách chơi","Cài đặt","Tài khoản","Menu","Quay lại","Không giới hạn","Đếm ngược","Tạm dừng","Tiếp tục","Chơi lại","Bắt đầu","HỨNG","KHO BÁU!"],
+  ["id","Bahasa Indonesia","Bahasa","Sendiri","Berdua","Bersama teman","Lawan AI","Rekor","Acara","Cara main","Pengaturan","Akun","Menu","Kembali","Tanpa batas","Hitung mundur","Jeda","Lanjut","Main lagi","Mulai","TANGKAP","HARTA!"],
+  ["ms","Bahasa Melayu","Bahasa","Solo","Berdua","Dengan rakan","Lawan AI","Rekod","Acara","Cara bermain","Tetapan","Akaun","Menu","Kembali","Tanpa had","Kira detik","Jeda","Teruskan","Main lagi","Mula","TANGKAP","HARTA!"],
+  ["fa","فارسی","زبان","تک‌نفره","دونفره","با دوستان","با رایانه","رکوردها","رویدادها","راهنما","تنظیمات","حساب","منو","بازگشت","نامحدود","شمارش معکوس","مکث","ادامه","دوباره","شروع","گنج‌ها را","بگیر!"],
+  ["ur","اردو","زبان","اکیلے","دو کھلاڑی","دوستوں کے ساتھ","کمپیوٹر سے","ریکارڈ","تقریبات","طریقہ","ترتیبات","اکاؤنٹ","مینو","واپس","لامحدود","الٹی گنتی","وقفہ","جاری رکھیں","دوبارہ","شروع","خزانہ","پکڑو!"],
+  ["bn","বাংলা","ভাষা","একা","দুজন","বন্ধুদের সাথে","AI-এর সাথে","রেকর্ড","ইভেন্ট","নিয়ম","সেটিংস","অ্যাকাউন্ট","মেনু","ফিরুন","সীমাহীন","কাউন্টডাউন","বিরতি","চালান","আবার খেলুন","শুরু","ধন","ধরো!"],
+  ["sw","Kiswahili","Lugha","Peke yako","Wawili","Na marafiki","Dhidi ya AI","Rekodi","Matukio","Maelekezo","Mipangilio","Akaunti","Menyu","Rudi","Bila kikomo","Kipima muda","Sitisha","Endelea","Cheza tena","Anza","DAKA","HAZINA!"],
+  ["mn","Монгол","Хэл","Ганцаараа","Хоёулаа","Найзуудтай","AI-тай","Амжилт","Үйл явдал","Заавар","Тохиргоо","Бүртгэл","Цэс","Буцах","Хязгааргүй","Тоолуур","Түр зогсох","Үргэлжлүүлэх","Дахин тоглох","Эхлэх","ЭРДЭНЭС","ЦУГЛУУЛ!"],
+  ["is","Íslenska","Tungumál","Einn","Tveir","Með vinum","Gegn AI","Met","Viðburðir","Reglur","Stillingar","Aðgangur","Valmynd","Til baka","Ótakmarkað","Niðurtalning","Hlé","Halda áfram","Spila aftur","Byrja","GRÍPTU","FJÁRSJÓÐ!"]
+]
+const languageList=[['ru','Русский'],['uz','O‘zbekcha'],['en','English'],...menuPacks.map(([code,name])=>[code,name])]
+let localeCode='ru'
+try {localeCode=localStorage.getItem('coinsLanguage')||'ru'}catch{}
+if(!languageList.some(([key])=>key===localeCode))localeCode='ru'
+const menuPack=menuPacks.find(row=>row[0]===localeCode)
+const words=phrases.map(row=>row[localeCode==='ru'?0:localeCode==='uz'?1:2])
+if(menuPack){
+  const menuKeys=[247,246,174,206,133,49,11,230,17,16,82,42,142,143,181,185,83,147,197,198]
+  menuKeys.forEach((key,i)=>words[key]=menuPack[i+2])
+  words[84]='🏆 '+words[49]; words[142]='∞ '+words[142]; words[179]=words[147]
+  words[255]=words[197]+' '+words[198]
+}
+document.documentElement.lang=localeCode
+document.title=words[255]
+const rtlGame=['he','ar','fa','ur'].includes(localeCode)
 const $ = s => document.querySelector(s), c = $('canvas').getContext('2d'), pi = Math.PI
 c.scale(1.6, 1.6)
 
@@ -58,9 +383,9 @@ function label(str, x, y, size, f, s = '#113769', w = 5) {
   c.lineJoin = 'round';
   c.lineWidth = w;
   c.strokeStyle = s;
-  c.strokeText(str, x, y);
+  c.strokeText(str, x, y, size>=80?850:2000);
   c.fillStyle = f;
-  c.fillText(str, x, y)
+  c.fillText(str, x, y, size>=80?850:2000)
 }
 
 function palm() {
@@ -74,15 +399,15 @@ function palm() {
 
 // Один общий календарь, независимые броски для каждой половины поля.
 const festivals = [
-  {id:'jade', name:'Изумрудный дождь', hint:'Изумруды чаще · +20 за камень', kind:7, value:20, chance:.11,
+  {id:'jade', name:(words[0]), hint:(words[1]), kind:7, value:20, chance:.11,
    sky:['#004e46','#00ac79','#7af5bd','#e4ffd2'], tint:'#00be77', ink:'#004c39'},
-  {id:'diamond', name:'Алмазная бухта', hint:'Алмазы чаще · +10 за алмаз', kind:3, value:10, chance:.16,
+  {id:'diamond', name:(words[2]), hint:(words[3]), kind:3, value:10, chance:.16,
    sky:['#123ecb','#009eff','#70edff','#daffff'], tint:'#008cff', ink:'#073d98'},
-  {id:'gold', name:'Золотое лето', hint:'Каждая монета даёт +3', kind:0, value:3, chance:0,
+  {id:'gold', name:(words[4]), hint:(words[5]), kind:0, value:3, chance:0,
    sky:['#ee552d','#ff9827','#ffe45c','#fffac3'], tint:'#ff9a00', ink:'#81330a'},
-  {id:'aurora', name:'Северное сияние', hint:'Падение на 25% медленнее', kind:null, chance:0,
+  {id:'aurora', name:(words[6]), hint:(words[7]), kind:null, chance:0,
    sky:['#071638','#12306e','#34e8cc','#87ddee'], tint:'#146996', ink:'#062249'},
-  {id:'stars', name:'Звёздная ночь', hint:'Звёзды чаще · +20 за звезду', kind:4, value:20, chance:.085,
+  {id:'stars', name:(words[8]), hint:(words[9]), kind:4, value:20, chance:.085,
    sky:['#0f103e','#35207d','#712aba','#d58bfe'], tint:'#5528b9', ink:'#32115f'}
 ]
 let festival = null, queue = [], nextFestival = 25
@@ -169,14 +494,14 @@ function festivalBanner() {
   c.globalAlpha=1
   c.fillStyle=festival.sky[2]
   c.fillRect(304,145,392*(nextFestival-time)/16,4)
-  label(festival.name+' · '+left+' с',500,111,23,'white',festival.ink,1)
+  label(festival.name+' · '+left+(" "+words[10]),500,111,23,'white',festival.ink,1)
   label(festival.hint,500,136,19,'#fff4b0',festival.ink,1)
   c.restore()
 }
-$('#events').onclick=()=>dialog('info','События',
-  'Через 25 секунд начнётся случайное событие.<br>Бонус действует 16 секунд для всех игроков.<br><br>'+
+$('#events').onclick=()=>dialog('info',(words[11]),
+  (words[12]+"<br>"+words[13]+"<br><br>")+
   festivals.map(f=>'<b style="color:'+f.sky[2]+'">'+f.name+'</b> — '+f.hint).join('<br>')+
-  '<br><br>Между событиями — 25 секунд обычной игры.',home)
+  ("<br><br>"+words[14]),home)
 
 function sky(t, theme) {
   c.fillStyle = theme ? grad(0,460,...theme.sky) : grad(0, 460, '#1477ee', '#31caff', '#a3f6ff', '#fffac2');
@@ -370,10 +695,10 @@ document.head.append(accountStyle)
 function renderAccount(){
   const google=profile?.google && cloudUser && profile.id==='google-'+cloudUser.uid
   accountButton.classList.toggle('googleAvatar',!!google)
-  const label=google?'Мой профиль':'Аккаунт'
+  const label=google?(words[15]):(words[16])
   accountButton.setAttribute('aria-label',label)
   accountButton.title=label
-  accountLabel.textContent=profile?.name || 'Аккаунт'
+  accountLabel.textContent=profile?.name || (words[16])
   if(!google)return
   accountLabel.textContent=Array.from(cloudUser.displayName?.trim() || cloudUser.email || profile.name || 'G')[0].toUpperCase()
   if(!cloudUser.photoURL)return
@@ -391,24 +716,24 @@ function renderAccount(){
 const settingsButton=document.createElement('button')
 settingsButton.type='button'
 settingsButton.textContent='⚙︎'
-settingsButton.title='Настройки'
-settingsButton.setAttribute('aria-label','Настройки')
+settingsButton.title=(words[17])
+settingsButton.setAttribute('aria-label',(words[17]))
 settingsButton.onclick=googleSettings
 $('#sound').before(settingsButton)
 accountStyle.textContent+=' #identityField{display:block;box-sizing:border-box;width:min(90%,20em);margin:.65em auto;padding:.55em;border:.15em solid #57ddff;border-radius:.7em;font:bold max(16px,1em) Arial;text-align:center;color:#12396a} #identityHint{display:block;font-size:.84em;color:#ffe989} #googleDetails{gap:.08em;font-size:.88em}'
 function googleSettings(){
   const p=profile
   if(!p?.google || !cloudUser){
-    dialog('info','Настройки','Для единого никнейма на всех устройствах войди через Google.', ['Войти через Google',googleMenu],[on?'Выключить звук':'Включить звук',()=>{$('#sound').click();googleSettings()}],home)
+    dialog('info',(words[17]),(words[18]), [(words[19]),googleMenu],[on?(words[20]):(words[21]),()=>{$('#sound').click();googleSettings()}],home)
     return
   }
   if(!p.identity)return readIdentity(p,true)
-  dialog('info','Настройки','<span id="googleDetails"><small>Имя в игре</small><b id="chosenName" dir="auto"></b><small>Никнейм</small><b id="chosenNick" dir="auto"></b><small>Имя в Google</small><b id="googleName" dir="auto"></b><small>Аккаунт Google</small><b id="googleMail" dir="auto"></b></span>',
-    ['Изменить имя',()=>nameStep(p,p.identity.name)],['Выйти из аккаунта',logoutCoins],home)
+  dialog('info',(words[17]),("<span id=\"googleDetails\"><small>"+words[22]+"</small><b id=\"chosenName\" dir=\"auto\"></b><small>"+words[23]+"</small><b id=\"chosenNick\" dir=\"auto\"></b><small>"+words[24]+"</small><b id=\"googleName\" dir=\"auto\"></b><small>"+words[25]+"</small><b id=\"googleMail\" dir=\"auto\"></b></span>"),
+    [(words[26]),()=>nameStep(p,p.identity.name)],[(words[27]),logoutCoins],home)
   $('#chosenName').textContent=p.identity.name
   $('#chosenNick').textContent='@'+p.identity.nick
-  $('#googleName').textContent=cloudUser.displayName || 'Не указано'
-  $('#googleMail').textContent=cloudUser.email || 'Не указана'
+  $('#googleName').textContent=cloudUser.displayName || (words[28])
+  $('#googleMail').textContent=cloudUser.email || (words[29])
 }
 function identityActive(p){return p===profile && p.google && p.id==='google-'+cloudUser?.uid}
 function acceptIdentity(p,value){
@@ -421,7 +746,7 @@ function acceptIdentity(p,value){
 async function readIdentity(p,explicit=false){
   if(!identityActive(p))return
   const request=p.request=(p.request||0)+1
-  if(explicit)dialog('info','Настройки','<span id="identityLoading">Загрузка профиля…</span>',home)
+  if(explicit)dialog('info',(words[17]),("<span id=\"identityLoading\">"+words[30]+"</span>"),home)
   const {d,db}=cloudAPI
   const active=()=>identityActive(p)&&request===p.request
   const visible=()=>explicit ? mode==='info'&&$('#identityLoading') : mode==='menu'
@@ -432,17 +757,17 @@ async function readIdentity(p,explicit=false){
     p.needsName=true
     if(visible())nameStep(p)
   }catch{
-    if(active()&&visible())dialog('info','Настройки','Не удалось загрузить профиль. Проверь интернет.', ['Повторить',googleSettings],['Выйти',logoutCoins],home)
+    if(active()&&visible())dialog('info',(words[17]),(words[31]), [(words[32]),googleSettings],[(words[33]),logoutCoins],home)
   }
 }
 function identityForm(title,placeholder,value,max,hint,submit,back){
-  dialog('info',title,'<input id="identityField" dir="auto" autocomplete="off" spellcheck="false"><span role="status" id="identityHint"></span>',[max===32&&!profile.identity?'Далее':'Сохранить',send],back)
+  dialog('info',title,'<input id="identityField" dir="auto" autocomplete="off" spellcheck="false"><span role="status" id="identityHint"></span>',[max===32&&!profile.identity?(words[34]):(words[35]),send],back)
   const field=$('#identityField'),note=$('#identityHint'),buttons=$('#actions').querySelectorAll('button')
   field.placeholder=placeholder;field.setAttribute('aria-label',placeholder);field.maxLength=max;field.value=value;note.textContent=hint
   function send(){
     if(field.disabled)return
     submit(field.value.trim().normalize('NFC'),message=>{if(field.isConnected){note.textContent=message;field.focus()}},async action=>{
-      field.disabled=true;buttons.forEach(b=>b.disabled=true);note.textContent='Сохраняем…'
+      field.disabled=true;buttons.forEach(b=>b.disabled=true);note.textContent=(words[36])
       try{await action()}finally{field.disabled=false;buttons.forEach(b=>b.disabled=false)}
     })
   }
@@ -452,19 +777,19 @@ function identityForm(title,placeholder,value,max,hint,submit,back){
 function nameStep(p,value='',nick=''){
   if(!identityActive(p))return
   p.needsName=false
-  identityForm('Как вас называть?','Ваше имя',value,32,'Можно указать любое имя для игры.',(name,warn,busy)=>{
-    if(!name)return warn('Введите имя.')
+  identityForm((words[37]),(words[38]),value,32,(words[39]),(name,warn,busy)=>{
+    if(!name)return warn((words[40]))
     if(!p.identity)return nickStep(p,name,nick)
     busy(async()=>{
       const {d,db}=cloudAPI
       try{await d.set(d.ref(db,'identities/'+cloudUser.uid+'/name'),name);if(identityActive(p)){p.identity.name=name;googleSettings()}}
-      catch{warn('Не удалось изменить имя. Попробуйте ещё раз.')}
+      catch{warn((words[41]))}
     })
-  },p.identity?['Назад',googleSettings]:['Выйти',logoutCoins])
+  },p.identity?[(words[42]),googleSettings]:[(words[33]),logoutCoins])
 }
 function nickStep(p,name,nick){
-  identityForm('Ваш никнейм','Никнейм',nick,16,'От 2 до 16 символов. Русские или английские буквы, цифры и _. Ник закрепится за аккаунтом.',(nick,warn,busy)=>{
-    if(!/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(nick))return warn('Нужно 2–16 букв, цифр или знаков _. Без пробелов.')
+  identityForm((words[43]),(words[23]),nick,16,(words[44]),(nick,warn,busy)=>{
+    if(!/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(nick))return warn((words[45]))
     if(!identityActive(p))return
     busy(async()=>{
       const {d,db}=cloudAPI,uid=cloudUser.uid,identity={name,nick}
@@ -478,13 +803,13 @@ function nickStep(p,name,nick){
             const current=(await d.get(d.ref(db,'identities/'+uid))).val()
             if(!identityActive(p))return
             if(current){acceptIdentity(p,current);googleSettings();return}
-            return warn('Такой никнейм уже занят. Выберите другой.')
+            return warn((words[46]))
           }catch{}
         }
-        warn('Не удалось сохранить ник. Проверьте интернет.')
+        warn((words[47]))
       }
     })
-  },['Назад',()=>nameStep(p,name,$('#identityField').value)])
+  },[(words[42]),()=>nameStep(p,name,$('#identityField').value)])
 }
 function switchProfile(next) {
   if(!next?.google)clearInbox()
@@ -498,20 +823,20 @@ let cloudAPI, cloudReady, cloudStatus = '', cloudUser, pendingGoogle
 function accountMenu() {
   if (profile?.google) {
     if(!profile.identity)return readIdentity(profile,true)
-    dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br><span id="cloudStatus"></span>',
-      ['Мои рекорды',()=>$('#records').onclick()], ['Обновить',()=>syncCoins(true)], home)
+    dialog('info',(words[15]),("<b id=\"profileTitle\"></b><br>"+words[48]+" ")+(best[0]?.[0] || 0)+' 🪙<br><span id="cloudStatus"></span>',
+      [(words[49]),()=>$('#records').onclick()], [(words[50]),()=>syncCoins(true)], home)
     $('#profileTitle').textContent=profile.identity ? '@'+profile.identity.nick : (cloudUser?.displayName || 'Google')
     $('#cloudStatus').textContent=cloudStatus
     return
   }
   if(profile){
-    dialog('info','Мой профиль','<b id="profileTitle"></b><br>Лучший счёт — '+(best[0]?.[0] || 0)+' 🪙<br>Профиль на этом устройстве.',
-      ['Войти через Google',googleMenu],['Мои рекорды',()=>$('#records').onclick()], ['Выйти',()=>switchProfile(null)],home)
+    dialog('info',(words[15]),("<b id=\"profileTitle\"></b><br>"+words[48]+" ")+(best[0]?.[0] || 0)+(" 🪙<br>"+words[51]),
+      [(words[19]),googleMenu],[(words[49]),()=>$('#records').onclick()], [(words[33]),()=>switchProfile(null)],home)
     $('#profileTitle').textContent=profile.name
     return
   }
-  dialog('info','Аккаунт','Google — один профиль на телефоне и компьютере.<br>Вход по PIN работает только в этом браузере.',
-    ['Войти через Google',googleMenu],['Войти по PIN',()=>profileForm(false)],['Создать аккаунт',()=>profileForm(true)],home)
+  dialog('info',(words[16]),(words[52]+"<br>"+words[53]),
+    [(words[19]),googleMenu],[(words[54]),()=>profileForm(false)],[(words[55]),()=>profileForm(true)],home)
 }
 function cloudMessage(text){
   cloudStatus=text
@@ -544,18 +869,18 @@ function prepareCoins(){
 }
 function googleMenu(){
   if(!cloudAPI){
-    dialog('info','Google','Подключение к Google…',home)
+    dialog('info','Google',(words[56]),home)
     const title=$('h2')
     prepareCoins().then(()=>{
       if(mode!=='info'||title.textContent!=='Google')return
       if(cloudAPI)googleMenu()
-      else dialog('info','Нет соединения','Проверь интернет и доступ к Google.', ['Повторить',googleMenu],home)
+      else dialog('info',(words[57]),(words[58]), [(words[32]),googleMenu],home)
     })
     return
   }
   if(best.length || profile){
-    dialog('info','Вход через Google','Перенести ник и рекорды с этого устройства? Местная копия сохранится. PIN не передаётся.',
-      ['Перенести',()=>loginCoins(true)],['Без переноса',()=>loginCoins(false)],home)
+    dialog('info',(words[59]),(words[60]),
+      [(words[61]),()=>loginCoins(true)],[(words[62]),()=>loginCoins(false)],home)
   }else loginCoins(false)
 }
 async function loginCoins(copy){
@@ -570,15 +895,15 @@ async function loginCoins(copy){
     cloudUser=result
     if(mode==='info')useCoins(result,local)
   }catch(err){
-    if(mode==='info')dialog('info','Вход не завершён',err.code==='auth/popup-blocked'?'Разреши всплывающие окна для игры.':'Проверь подключение или выбери аккаунт ещё раз.', ['Повторить',()=>loginCoins(copy)],home)
+    if(mode==='info')dialog('info',(words[63]),err.code==='auth/popup-blocked'?(words[64]):(words[65]), [(words[32]),()=>loginCoins(copy)],home)
   }finally{pendingGoogle=false}
 }
 async function logoutCoins(){
-  try{await cloudAPI.a.signOut(cloudAPI.auth);cloudUser=null;if(mode==='info')switchProfile(null)}catch{cloudMessage('Не удалось выйти. Повтори попытку.')}
+  try{await cloudAPI.a.signOut(cloudAPI.auth);cloudUser=null;if(mode==='info')switchProfile(null)}catch{cloudMessage((words[66]))}
 }
 function useCoins(user,local){
   if(profile?.google)return
-  switchProfile({name:local?.name||'Игрок',id:'google-'+user.uid,google:true})
+  switchProfile({name:local?.name||(words[67]),id:'google-'+user.uid,google:true})
   if(local){
     best=uniqueRecords([...best,...local.best]); ages={...local.ages,...ages};storeRecords()
   }
@@ -604,7 +929,7 @@ async function syncCoins(refresh=false){
   const seq=++syncSeq, active=profile, {d,db}=cloudAPI
   const record=d.ref(db,'players/'+cloudUser.uid)
   const local={name:profile.name,best:[...best],ages:{...ages}}
-  cloudMessage('Синхронизация…')
+  cloudMessage((words[68]))
   try{
     const result=await d.runTransaction(record,value=>JSON.stringify(combineCoins(value,local)),{applyLocally:false})
     if(seq!==syncSeq||active!==profile)return
@@ -612,19 +937,19 @@ async function syncCoins(refresh=false){
     best=merged.best; ages=merged.ages; profile.name=profile.identity?.nick || merged.name
     renderAccount()
     storeRecords()
-    cloudMessage('Сохранено в Google-профиле')
+    cloudMessage((words[69]))
     if(refresh && mode==='info' && $('#cloudStatus'))accountMenu()
-  }catch{if(active===profile)cloudMessage('Нет синхронизации. Нажми «Обновить».')}
+  }catch{if(active===profile)cloudMessage((words[70]))}
 }
 window.addEventListener('online',()=>syncCoins())
 window.addEventListener('focus',()=>{if(mode==='menu'&&profile?.google)syncCoins()})
 accountButton.onclick = accountMenu
 function profileForm(create) {
-  dialog('info',create?'Создать аккаунт':'Войти',
-    '<span class="accountForm"><label>Никнейм<input id="playerName" maxlength="16" autocomplete="off" placeholder="От 2 до 16 символов"></label>'+
-    '<label>PIN-код<input id="playerPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="От 4 до 8 цифр"></label></span>'+
-    '<span id="accountNotice" role="status">Только для этой игры и этого браузера.</span>',
-    [create?'Создать':'Войти',()=>authenticate(create)], ['Назад',accountMenu],home)
+  dialog('info',create?(words[55]):(words[71]),
+    ("<span class=\"accountForm\"><label>"+words[23]+"<input id=\"playerName\" maxlength=\"16\" autocomplete=\"off\" placeholder=\""+words[256]+"\"></label>")+
+    ("<label>"+words[72]+"<input id=\"playerPin\" type=\"password\" inputmode=\"numeric\" maxlength=\"8\" autocomplete=\"off\" placeholder=\""+words[257]+"\"></label></span>")+
+    ("<span id=\"accountNotice\" role=\"status\">"+words[73]+"</span>"),
+    [create?(words[74]):(words[71]),()=>authenticate(create)], [(words[42]),accountMenu],home)
   $('#playerPin').onkeydown = e=>{
     if(e.key==='Enter'&&!e.repeat)authenticate(create)
   }
@@ -640,25 +965,25 @@ async function authenticate(create) {
   if(button.disabled)return
   const name = $('#playerName').value.trim().normalize('NFC')
   const pin = $('#playerPin').value
-  if (name.length<2||name.length>16) {notice.textContent='Никнейм должен содержать от 2 до 16 символов.';return}
-  if(!/^[0-9]{4,8}$/.test(pin)){notice.textContent='Введи от 4 до 8 цифр.';return}
+  if (name.length<2||name.length>16) {notice.textContent=(words[75]);return}
+  if(!/^[0-9]{4,8}$/.test(pin)){notice.textContent=(words[76]);return}
   const key='coinsProfile:v1:'+name.toLowerCase()
   button.disabled=true
-  notice.textContent='Секунду…'
+  notice.textContent=(words[77])
   try {
     const existing=JSON.parse(localStorage.getItem(key)||'null')
-    if(create&&existing){notice.textContent='Такой ник уже есть. Войди или выбери другой.';return}
-    if(!create&&!existing){notice.textContent='В этом браузере нет такого профиля.';return}
+    if(create&&existing){notice.textContent=(words[78]);return}
+    if(!create&&!existing){notice.textContent=(words[79]);return}
     const salt=existing?.salt || Array.from(crypto.getRandomValues(new Uint8Array(16)))
     const hash=await pinHash(pin,salt)
     if(!notice.isConnected || mode!=='info')return
-    if(existing&&hash!==existing.hash){notice.textContent='Неверный PIN-код.';return}
+    if(existing&&hash!==existing.hash){notice.textContent=(words[80]);return}
     const entry=existing || {name,id:salt.join('-'),hash,salt}
     if(create) localStorage.setItem(key,JSON.stringify(entry))
     $('#playerPin').value=''
     switchProfile({name:entry.name,id:entry.id})
     $('#modal p').replaceChildren()
-  }catch {notice.textContent='Открой игру по HTTPS и разреши хранение данных сайта.'}
+  }catch {notice.textContent=(words[81])}
   finally {button.disabled=false}
 }
 function loadRecords() {
@@ -764,6 +1089,7 @@ function show(m) {
   mode = m;
   if(m==='menu')botLevel=0
   if(m==='menu' && cloudUser && !profile && !pendingGoogle){useCoins(cloudUser);return}
+  document.getElementById('languageGlobe')?.toggleAttribute('hidden',m!=='menu')
   settingsButton.hidden = m !== 'menu'
   if(m==='menu' && profile?.needsName){nameStep(profile);return}
   accountButton.hidden = m !== 'menu'
@@ -782,6 +1108,7 @@ function dialog(m, h, p, ...buttons) {
   $('h2').textContent = h;
   $('p').innerHTML = p;
   $('#actions').replaceChildren();
+  if(h===words[17] && !p.includes('identityLoading'))buttons.unshift(['🌐 '+words[247],chooseLanguage])
   buttons.forEach(([name, fn], i) => {
     let b = document.createElement('button'); b.textContent = name; b.onclick = fn; if(!i || fn === setMinutes)b.className = 'play'; $('#actions').append(b)
   })
@@ -835,8 +1162,8 @@ function returnToMenu() {
   show('menu')
 }
 
-let home = ['В меню', returnToMenu], again = ['Играть заново', start]
-$('#records').onclick = () => dialog('info', '🏆 Мои рекорды', table(), home)
+let home = [(words[82]), returnToMenu], again = [(words[83]), start]
+$('#records').onclick = () => dialog('info', (words[84]), table(), home)
 
 function quantity(n, one, few, many) {
   const last = n % 10
@@ -847,30 +1174,30 @@ function quantity(n, one, few, many) {
 function recordAge(score) {
   const age = ages[score]
   if (!age) return '—'
-  if (!age.games) return 'Последняя игра'
-  return quantity(age.games, 'игру', 'игры', 'игр') + ' назад'
+  if (!age.games) return (words[85])
+  return quantity(age.games, (words[86]), (words[87]), (words[88])) + (" "+words[89])
 }
 
 function table() {
-  if (!best.length) return 'Сыграй, чтобы установить первый рекорд!'
+  if (!best.length) return (words[90])
   const rows = best.map(([score, level], i) => {
     const passed = ages[score] ? ages[score].levels : '—'
     return '<tr><td>' + (i + 1) + '</td><td>' + score + '</td><td>' + level +
       '</td><td>' + recordAge(score) + '</td><td>' + passed + '</td></tr>'
   }).join('')
-  return '<table class="records"><tr><th>Место</th><th>Монеты</th><th>Уровень</th><th>Когда</th><th>Уровней пройдено<br>с тех пор</th></tr>' +
-    rows + '</table>' + (saved ? '' : '<br>Рекорды доступны до закрытия игры.')
+  return ("<table class=\"records\"><tr><th>"+words[91]+"</th><th>"+words[92]+"</th><th>"+words[93]+"</th><th>"+words[94]+"</th><th>"+words[95]+"<br>"+words[96]+"</th></tr>") +
+    rows + '</table>' + (saved ? '' : ("<br>"+words[97]))
 }
 const drops = [
-[0, 49, 'Обычная', '#ffffff', '🪙 Монета', '+1 монета'],
-[2, 20, 'Необычная', '#70ff82', '💣 Бомба', '−2 монеты, −1 жизнь'],
-[5, 12, 'Редкая', '#66dfff', '❄️ Ледяная монета', 'Замедление на 5 с'],
-[1, 8, 'Эпическая', '#dba0ff', '💰 Мешок золота', '+3 монеты'],
-[3, 5, 'Легендарная', '#ffba46', '💎 Алмаз', '+5 монет'],
-[6, 4, 'Мифическая', '#ff87b5', '❤️ Сердечко', '+1 жизнь'],
-[4, 1, 'Божественная', '#fff243', '⭐ Звезда', '+10 монет'],
-[7, 0.5, 'Небесная', '#55ffad', '🟢 Изумруд', '+15 монет'],
-[8, 0.5, 'Ультраредкая', '#ff937e', '💣 Мегабомба', '−10 монет, −3 жизни']]
+[0, 49, (words[98]), '#ffffff', (words[99]), (words[100])],
+[2, 20, (words[101]), '#70ff82', (words[102]), (words[103])],
+[5, 12, (words[104]), '#66dfff', (words[105]), (words[106])],
+[1, 8, (words[107]), '#dba0ff', (words[108]), (words[109])],
+[3, 5, (words[110]), '#ffba46', (words[111]), (words[112])],
+[6, 4, (words[113]), '#ff87b5', (words[114]), (words[115])],
+[4, 1, (words[116]), '#fff243', (words[117]), (words[118])],
+[7, 0.5, (words[119]), '#55ffad', (words[120]), (words[121])],
+[8, 0.5, (words[122]), '#ff937e', (words[123]), (words[124])]]
 
 function pickDrop(r) {
   let limit = 0;
@@ -881,17 +1208,17 @@ function pickDrop(r) {
 }
 
 function guide() {
-  return 'Коснись поля, веди пальцем или щёлкни мышью. Клавиши — ← → или A / D.<br>Вдвоём управляйте каждый на своей половине.' +
-  '<table class="guide"><tr><th>Предмет</th><th>Редкость</th><th>Базовый шанс</th><th>Эффект</th></tr>' +
+  return (words[125]+"<br>"+words[126]) +
+  ("<table class=\"guide\"><tr><th>"+words[127]+"</th><th>"+words[128]+"</th><th>"+words[129]+"</th><th>"+words[130]+"</th></tr>") +
   drops.map(([k, chance, tier, color, name, effect]) => '<tr><td>' + name + '</td><td style="color:' + color + '">● ' + tier + '</td><td>' + String(chance).replace('.', ',') + '%</td><td>' + effect + '</td></tr>').join('') +
-  '</table>Предметы и корзины ускоряются каждую секунду.<br>Когда закончатся жизни, раунд завершится.'
+  ("</table>"+words[131]+"<br>"+words[132])
 }
 $('#help').onclick = helpMenu
 let botLevel = 0
 const botButton = document.createElement('button')
 botButton.className='play'
 botButton.id='versusAI'
-botButton.textContent='Играть против ИИ'
+botButton.textContent=(words[133])
 $('#friends').after(botButton)
 accountStyle.textContent += `
 #menu #versusAI {background:linear-gradient(#ff8890,#e63857);border-color:#fff0bc;color:white;text-shadow:0 .1em #a62545;box-shadow:0 .5cqw #a01938,0 .8cqw #17225855}
@@ -904,7 +1231,7 @@ accountStyle.textContent += `
 `
 botButton.onclick=()=>{
   const choices=Array.from({length:5},(_,i)=>[String(i+1),()=>{botLevel=i+1;chooseTime(true)}])
-  dialog('info','Играть против ИИ','Выбери сложность от 1 до 5.<br>1 — легко, 5 — очень сложно.<br>Ты слева • A / D, стрелки или касание.',...choices,home)
+  dialog('info',(words[133]),(words[134]+"<br>"+words[135]+"<br>"+words[136]),...choices,home)
   Array.from($('#actions').children).slice(0,5).forEach(b=>b.className='botPick')
 }
 // Both baskets have the same speed ceiling. The CPU only sees its own falling items.
@@ -978,23 +1305,23 @@ function clockValue() {
 }
 function chooseTime(two) {
   dual = two
-  dialog('info', botLevel ? 'ИИ • Сложность '+botLevel : 'Время игры',
-    '<span id="clockChoice"></span>Без лимита секундомер идёт от нуля.<br>С таймером раунд закончится на 00:00.<br>В обоих режимах следи за жизнями.',
-    ['∞ Без лимита', () => launch(0)],
-    ['Обратный отсчёт', setMinutes], home)
+  dialog('info', botLevel ? (words[137]+" ")+botLevel : (words[138]),
+    ("<span id=\"clockChoice\"></span>"+words[139]+"<br>"+words[140]+"<br>"+words[141]),
+    [(words[142]), () => launch(0)],
+    [(words[143]), setMinutes], home)
 }
 function setMinutes() {
-  dialog('info', 'Обратный отсчёт',
-    '<span class="duration"><label>Минуты<input type="text" inputmode="numeric" autocomplete="off" pattern="[0-5]?[0-9]" id="minutes" value="' + rememberedMinutes + '"></label>' +
-    '<label>Секунды<input type="text" inputmode="numeric" autocomplete="off" pattern="[0-5]?[0-9]" id="seconds" value="' + rememberedSeconds + '"></label></span>' +
+  dialog('info', (words[143]),
+    ("<span class=\"duration\"><label>"+words[144]+"<input type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" pattern=\"[0-5]?[0-9]\" id=\"minutes\" value=\"") + rememberedMinutes + '"></label>' +
+    ("<label>"+words[145]+"<input type=\"text\" inputmode=\"numeric\" autocomplete=\"off\" pattern=\"[0-5]?[0-9]\" id=\"seconds\" value=\"") + rememberedSeconds + '"></label></span>' +
     '<span id="minuteHint" role="status"></span>',
-    [dual ? 'Дальше' : 'Начать игру', confirmMinutes], ['Назад', () => chooseTime(dual)], home)
+    [dual ? (words[146]) : (words[147]), confirmMinutes], [(words[42]), () => chooseTime(dual)], home)
   for (const field of [$('#minutes'), $('#seconds')]) {
     field.onfocus = function () { this.select() }
     let previous = field.value
     const allowed = value => /^[0-9]{0,2}$/.test(value) && Number(value) <= 59
     const accepts = text => allowed(field.value.slice(0, field.selectionStart) + text + field.value.slice(field.selectionEnd))
-    const warn = () => { $('#minuteHint').textContent = 'Минуты и секунды — от 0 до 59.' }
+    const warn = () => { $('#minuteHint').textContent = (words[148]) }
     field.onbeforeinput = e => {
       if (e.data != null && !accepts(e.data)) { e.preventDefault(); warn() }
     }
@@ -1014,15 +1341,15 @@ function confirmMinutes() {
   const total = minutes * 60 + seconds
   const hint = $('#minuteHint')
   if ($('#seconds').validity?.badInput || !Number.isInteger(seconds) || seconds < 0 || seconds > 59) {
-    hint.textContent = 'Секунды — целое число от 0 до 59.'
+    hint.textContent = (words[149])
     return
   }
   if ($('#minutes').validity?.badInput || !Number.isInteger(minutes) || minutes < 0 || minutes > 59 || !Number.isSafeInteger(total)) {
-    hint.textContent = 'Минуты — целое число от 0 до 59.'
+    hint.textContent = (words[150])
     return
   }
   if (total < 60) {
-    hint.textContent = 'Тебе требуется 1 минута'
+    hint.textContent = (words[151])
     return
   }
   rememberedMinutes = minutes
@@ -1031,7 +1358,7 @@ function confirmMinutes() {
 }
 function launch(seconds) {
   limitSeconds = seconds
-  if(botLevel){names=[profile?.identity?.nick || 'Ты','ИИ · '+botLevel];match()}
+  if(botLevel){names=[profile?.identity?.nick || (words[152]),(words[153]+" ")+botLevel];match()}
   else if (dual) askNames()
   else start()
 }
@@ -1041,7 +1368,7 @@ function match() {
   dual = true;
   begin()
 }
-const defaults = ['Игрок 1', 'Игрок 2']
+const defaults = [(words[154]), (words[155])]
 let names = defaults
 
 function enterNames(skip = false) {
@@ -1051,10 +1378,10 @@ function enterNames(skip = false) {
 $('#duo').onclick = () => chooseTime(true)
 const colors = ['#0958bd', '#a22668']
 const palette = [
-  ['Красный','#e32737'], ['Оранжевый','#ff8614'], ['Жёлтый','#ffe01a'], ['Зелёный','#0da746'],
-  ['Голубой','#36caff'], ['Синий','#0958bd'], ['Фиолетовый','#8235d5'], ['Розовый','#ff83bc'],
-  ['Бирюзовый','#0ed5bd'], ['Салатовый','#a4ed36'], ['Малиновый','#a22668'], ['Золотой','#e7ab11'],
-  ['Коричневый','#85401e'], ['Серый','#858b98'], ['Белый','#ffffff'], ['Чёрный','#101018']
+  [(words[156]),'#e32737'], [(words[157]),'#ff8614'], [(words[158]),'#ffe01a'], [(words[159]),'#0da746'],
+  [(words[160]),'#36caff'], [(words[161]),'#0958bd'], [(words[162]),'#8235d5'], [(words[163]),'#ff83bc'],
+  [(words[164]),'#0ed5bd'], [(words[165]),'#a4ed36'], [(words[166]),'#a22668'], [(words[167]),'#e7ab11'],
+  [(words[168]),'#85401e'], [(words[169]),'#858b98'], [(words[170]),'#ffffff'], [(words[171]),'#101018']
 ]
 function inkFor(hex) {
   const rgb = hex.slice(1).match(/../g).map(pair => {
@@ -1064,9 +1391,9 @@ function inkFor(hex) {
   return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2] > .179 ? '#080d18' : '#ffffff'
 }
 function picker(i) {
-  return '<span class="picker" id="picker'+i+'"><span class="swatches" role="group" aria-label="Цвет игрока '+(i+1)+'">'+
+  return '<span class="picker" id="picker'+i+("\"><span class=\"swatches\" role=\"group\" aria-label=\""+words[172]+" ")+(i+1)+'">'+
     palette.map(([title,hex])=>'<button type="button" data-color="'+hex+'" title="'+title+'" aria-label="'+title+'" style="background:'+hex+'"></button>').join('')+
-    '</span><label class="custom">Свой цвет <input type="color" id="color'+i+'" value="'+colors[i]+'"></label></span>'
+    ("</span><label class=\"custom\">"+words[173]+" <input type=\"color\" id=\"color")+i+'" value="'+colors[i]+'"></label></span>'
 }
 function setColor(i, hex) {
   if (!/^#[0-9a-f]{6}$/i.test(hex)) return
@@ -1081,7 +1408,7 @@ function setColor(i, hex) {
   }
 }
 function askNames() {
-  dialog('info', 'На двоих', 'Введите имена или оставьте поля пустыми.<span class="names"><label>Слева · A / D<input id="nick1" placeholder="Игрок 1" maxlength="14" autocomplete="off"></label><label>Справа · ← / →<input id="nick2" placeholder="Игрок 2" maxlength="14" autocomplete="off"></label></span><span class="palettes">'+picker(0)+picker(1)+'</span>Побеждает тот, кто собрал больше монет.', ['Начать матч', () => enterNames()], ['Пропустить', () => enterNames(true)], home)
+  dialog('info', (words[174]), (words[175]+"<span class=\"names\"><label>"+words[176]+"<input id=\"nick1\" placeholder=\""+words[154]+"\" maxlength=\"14\" autocomplete=\"off\"></label><label>"+words[177]+"<input id=\"nick2\" placeholder=\""+words[155]+"\" maxlength=\"14\" autocomplete=\"off\"></label></span><span class=\"palettes\">")+picker(0)+picker(1)+("</span>"+words[178]), [(words[179]), () => enterNames()], [(words[180]), () => enterNames(true)], home)
   for (const i of [0,1]) {
     setColor(i,colors[i])
     $('#picker'+i).onclick = e => {
@@ -1110,10 +1437,10 @@ function pause() {
     if(room?.host)onlinePause(stop)
     return
   }
-  if(mode === 'play')dialog('pause', 'Пауза', (dual ? results() : 'Собрано монет — ' + players[0].score) + '<br>' + (limitSeconds ? 'Осталось ' : 'Прошло ') + clockText(clockValue()), ['Продолжить', () => show('play')], home);
+  if(mode === 'play')dialog('pause', (words[181]), (dual ? results() : (words[182]+" ") + players[0].score) + '<br>' + (limitSeconds ? (words[183]+" ") : (words[184]+" ")) + clockText(clockValue()), [(words[185]), () => show('play')], home);
   else if(mode === 'pause')show('play')
 }
-$('#pause').title = 'Пауза (E)'; $('#pause').onclick = pause
+$('#pause').title = (words[186]); $('#pause').onclick = pause
 window.onblur = () => {
   keys = {
   };
@@ -1148,14 +1475,14 @@ function hearts(n) {
 function hud() {
   const first = players[0]
   const seconds = clockValue()
-  const display = 'Ур. ' + lvl() + '<br>' + (limitSeconds ? '↓ ' : '↑ ') + clockText(seconds)
+  const display = (words[187]+" ") + lvl() + '<br>' + (limitSeconds ? '↓ ' : '↑ ') + clockText(seconds)
   if ($('#level').innerHTML !== display) $('#level').innerHTML = display
   $('#level').style.backgroundColor = limitSeconds && seconds <= 10 ? '#a2213f' : ''
   $('#ice').hidden = dual || !first.freeze
   if (!dual) {
     $('#points').textContent = '🪙 ' + first.score
     $('#life').textContent = hearts(first.lives)
-    $('#ice').textContent = '❄ ' + Math.ceil(first.freeze) + ' с'
+    $('#ice').textContent = '❄ ' + Math.ceil(first.freeze) + (" "+words[10])
     return
   }
   for (const player of players) {
@@ -1175,7 +1502,7 @@ function celebrate(o, k, n) {
     })
   }
   fx.push( {
-    x : o.x, y : 498, vx : 0, vy : -100, t : .8, msg : k === 8 ? "💥 −3 ♥" : k === 6 ? '+1 ♥' : k === 5 ? '❄ 5 с' : n > 0 ? '+' + n : '💥 −1 ♥'
+    x : o.x, y : 498, vx : 0, vy : -100, t : .8, msg : k === 8 ? "💥 −3 ♥" : k === 6 ? '+1 ♥' : k === 5 ? (words[188]) : n > 0 ? '+' + n : '💥 −1 ♥'
   })
 }
 
@@ -1184,15 +1511,15 @@ function finishRound(expired = false) {
     room.phase='done'
     if(room.host)syncRoom(true)
   }
-  const duration = 'В игре ' + clockText(Math.floor(elapsed)) + '<br>'
+  const duration = (words[189]+" ") + clockText(Math.floor(elapsed)) + '<br>'
   const [first, second] = players
   if (dual) {
     const winner = first.score > second.score ? names[0] : names[1]
-    const title = first.score === second.score ? 'Ничья!' : '🏆 ' + winner + '!'
-    dialog('end', title, (expired ? 'Время вышло! 00:00<br>' : '') + duration + results() + '<br>Уровень ' + lvl(), room ? ['Реванш', requestRematch] : ['Играть заново', match], home)
+    const title = first.score === second.score ? (words[190]) : '🏆 ' + winner + '!'
+    dialog('end', title, (expired ? (words[191]+"<br>") : '') + duration + results() + ("<br>"+words[93]+" ") + lvl(), room ? [(words[192]), requestRematch] : [(words[83]), match], home)
   } else {
     saveSoloScore()
-    dialog('end', expired ? 'Время вышло! 00:00' : 'Игра окончена', duration + 'Монеты — ' + players[0].score + '　•　Уровень ' + lvl() + '<br>🏆 Лучшие результаты' + table(), again, home)
+    dialog('end', expired ? (words[191]) : (words[193]), duration + (words[194]+" ") + players[0].score + ("　"+words[195]+" ") + lvl() + ("<br>"+words[196]) + table(), again, home)
   }
 }
 
@@ -1226,7 +1553,7 @@ function update(dt) {
 
 function intro(t) {
   for(let [a, b, k, z, r] of [[207, 158, 0, 1.65, -.3], [808, 233, 3, 1.75, .24], [134, 306, 1, 1.7, -.26], [856, 365, 2, 1.42, .3], [291, 365, 5, 1.16, -.3], [692, 106, 4, 1.4, .29], [718, 400, 0, 1.4, .2]])at(a, b + 7*Math.sin(t*2 + a), z, () => sprite(k), r)
-  for(let [str, y, size] of [['ЛОВИ', 152, 102], ['СОКРОВИЩА!', 242, 83]]) {
+  for(let [str, y, size] of [[(words[197]), 152, 102], [(words[198]), 242, 83]]) {
     label(str, 500, y + 9, size, '#10366c', '#10366c', 17);
     label(str, 500, y, size, 'white', '#125092', 15);
     label(str, 500, y, size, grad(y-size*.74, y, '#fffba8', '#ffdb24', '#ff8e09'), '#fffde5', 5)
@@ -1424,7 +1751,7 @@ function listenForFriends(p){
     })
     if(promptToken&&!incoming.some(v=>v.token===promptToken))closePrompt()
     else checkInbox()
-  },()=>cloudMessage('Приглашения недоступны. Обнови профиль.'))
+  },()=>cloudMessage((words[199])))
 }
 function closePrompt(){
   clearTimeout(promptTimer);promptToken=''
@@ -1442,27 +1769,27 @@ function checkInbox(){
     if(yes&&item.at+90000>serverTime())connectRoom(item.token,item.nick)
     else {cloudAPI.d.remove(item.ref).catch(()=>{});show('menu')}
   }
-  dialog('info','Приглашение','<b id="inviteSender"></b> зовёт тебя играть!<br>Хочешь сыграть вместе?<br>Твоя корзина справа.', ['Принять',()=>reply(true)],['Отклонить',()=>reply(false)])
+  dialog('info',(words[200]),("<b id=\"inviteSender\"></b> "+words[201]+"<br>"+words[202]+"<br>"+words[203]), [(words[204]),()=>reply(true)],[(words[205]),()=>reply(false)])
   $('#inviteSender').textContent='@'+item.nick
   promptTimer=setTimeout(closePrompt,Math.max(0,item.at+90000-serverTime()))
 }
 function onlineMenu(){
   if(!profile?.google){
-    dialog('info','Играть с друзьями','Для приглашений по никнейму оба игрока должны войти через Google и выбрать ник.', ['Войти через Google',()=>{friendIntent=true;googleMenu()}],['Как играть вдвоём',duoGuide],home)
+    dialog('info',(words[206]),(words[207]), [(words[19]),()=>{friendIntent=true;googleMenu()}],[(words[208]),duoGuide],home)
     return
   }
   if(!profile.identity){friendIntent=true;readIdentity(profile,true);return}
   friendIntent=false
   if(incoming.some(v=>v.at+90000>serverTime()) && mode==='menu'){checkInbox();return}
-  dialog('info','Играть с друзьями','Твой ник — <b id="myNick"></b><br>Введи ник друга. Пусть он откроет главное меню.<input id="joinCode" class="roomField" maxlength="17" placeholder="@Никнейм" aria-label="Никнейм друга" autocomplete="off"><span id="joinStatus" role="status"></span>', ['Пригласить',invite],['Как играть вдвоём',duoGuide],home)
+  dialog('info',(words[206]),(words[209]+" <b id=\"myNick\"></b><br>"+words[210]+"<input id=\"joinCode\" class=\"roomField\" maxlength=\"17\" placeholder=\"@"+words[23]+"\" aria-label=\""+words[254]+"\" autocomplete=\"off\"><span id=\"joinStatus\" role=\"status\"></span>"), [(words[211]),invite],[(words[208]),duoGuide],home)
   const input=$('#joinCode'),me=profile.identity.nick
   $('#myNick').textContent='@'+me
   input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.stopPropagation();invite()}}
   function invite(){
     const nick=input.value.trim().replace(/^@/,'').normalize('NFC')
     const note=$('#joinStatus')
-    if(!/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(nick)){note.textContent='Введите ник из 2–16 букв, цифр или знаков _.';return}
-    if(nick.toLowerCase()===me.toLowerCase()){note.textContent='Это твой ник. Укажи ник друга.';return}
+    if(!/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(nick)){note.textContent=(words[212]);return}
+    if(nick.toLowerCase()===me.toLowerCase()){note.textContent=(words[213]);return}
     connectRoom('',nick)
   }
 }
@@ -1474,27 +1801,27 @@ async function showInvite(r){
   const {d,db}=cloudAPI
   const nick=profile.identity.nick
   const ref=r.challenge=d.ref(db,'challenges/'+r.other.toLowerCase()+'/'+nick.toLowerCase())
-  dialog('info','Приглашение','<span id="waitingNick">Отправляем приглашение…</span>', ['Отменить',returnToMenu])
-  r.timeout=setTimeout(()=>failRoom(r,'Не удалось отправить приглашение. Проверь интернет.'),15000)
+  dialog('info',(words[200]),("<span id=\"waitingNick\">"+words[214]+"</span>"), [(words[215]),returnToMenu])
+  r.timeout=setTimeout(()=>failRoom(r,(words[216])),15000)
   try{
     await d.set(ref,{nick,token:r.number,at:d.serverTimestamp()})
     if(room!==r){d.remove(ref).catch(()=>{});return}
     if(r.phase!=='waiting'){d.remove(ref).catch(()=>{});return}
     r.sent=true
     clearTimeout(r.timeout)
-    $('#waitingNick').textContent='Ждём ответа от @'+r.other+'. Приглашение действует 90 секунд.'
+    $('#waitingNick').textContent=(words[217])+r.other+(words[218])
     r.stopReply=d.onValue(ref,s=>{
       if(room===r && r.phase==='waiting'&&!s.exists()){
-        r.sent=false;leaveRoom();dialog('info','Приглашение отклонено','Друг не принял приглашение.', ['Позвать другого',onlineMenu],home)
+        r.sent=false;leaveRoom();dialog('info',(words[219]),(words[220]), [(words[221]),onlineMenu],home)
       }
     })
-    r.timeout=setTimeout(()=>failRoom(r,'Время ожидания истекло. Попробуй ещё раз.'),90000)
-  }catch{failRoom(r,'Проверь ник друга. Возможно, приглашение уже отправлено.')}
+    r.timeout=setTimeout(()=>failRoom(r,(words[222])),90000)
+  }catch{failRoom(r,(words[223]))}
 }
 function duoGuide(){
-  dialog('info','Как играть вдвоём','<span id="duoGuide"><b>За одним компьютером</b><br>Выберите «На двоих». Слева — A и D, справа — ← и →. На телефоне ведите пальцами по своим половинам.<br><br><b>На разных устройствах</b><br>Войдите через Google. Нажми «Играть с друзьями», введи ник друга и нажми «Пригласить». Другу нужно принять вызов в главном меню. Ты слева, друг справа. Каждый может пользоваться стрелками, A и D или касанием.<br><br><b>Победа</b> — у кого больше монет, когда закончатся жизни у одного игрока или истечёт таймер. Пауза — E.</span>', ['Назад',helpMenu],home)
+  dialog('info',(words[208]),("<span id=\"duoGuide\"><b>"+words[224]+"</b><br>"+words[225]+"<br><br><b>"+words[226]+"</b><br>"+words[227]+"<br><br><b>"+words[228]+"</b> "+words[229]+"</span>"), [(words[42]),helpMenu],home)
 }
-function helpMenu(){dialog('info','Как играть','Лови сокровища и избегай бомб.<br>Управление — A и D, стрелки или касание.',['Как играть вдвоём',duoGuide],['Предметы и редкость',()=>dialog('info','Предметы',guide(),['Назад',helpMenu],home)],home)}
+function helpMenu(){dialog('info',(words[230]),(words[231]+"<br>"+words[232]),[(words[208]),duoGuide],[(words[233]),()=>dialog('info',(words[234]),guide(),[(words[42]),helpMenu],home)],home)}
 function failRoom(r,message) {
   if(!r || room!==r) return
   const finished = mode==='end'
@@ -1503,7 +1830,7 @@ function failRoom(r,message) {
     $('#actions').firstElementChild.remove()
     return
   }
-  dialog('info','Игра с друзьями',message,['Попробовать снова',onlineMenu],home)
+  dialog('info',(words[235]),message,[(words[236]),onlineMenu],home)
 }
 function loadNetwork() {
   if (window.Peer) return Promise.resolve()
@@ -1520,8 +1847,8 @@ async function connectRoom(code,other) {
   leaveRoom()
   unlock()
   const r=room={other,host:!code,id:code,phase:'loading',dir:0,lastSend:0,original:{names,colors:colors.slice()}}
-  dialog('info',code?'Подключаемся':'Приглашаем друга','Соединяемся через интернет…',home)
-  const unavailable='Комната недоступна. Проверь интернет и попроси друга оставить игру открытой.'
+  dialog('info',code?(words[237]):(words[238]),(words[239]),home)
+  const unavailable=(words[240])
   r.timeout=setTimeout(()=>failRoom(r,unavailable),25000)
   try {
     await loadNetwork()
@@ -1543,16 +1870,16 @@ async function connectRoom(code,other) {
         showInvite(r)
       } else bindLink(r,peer.connect(r.id,{label:'coins-v1',reliable:true,serialization:'json'}))
     })
-  } catch {failRoom(r,'Не удалось подключить PeerJS. Проверь доступ к интернету и открой игру в современном браузере.')}
+  } catch {failRoom(r,(words[241]))}
 }
 function sendRoom(msg) {
   const r=room
   if(!r?.link?.open)return
-  try {r.link.send(msg)} catch {failRoom(r,'Друг отключился от игры.')}
+  try {r.link.send(msg)} catch {failRoom(r,(words[242]))}
 }
 function bindLink(r,link) {
   r.link=link
-  const lost=()=>failRoom(r,'Соединение с другом потеряно. Отправьте новое приглашение.')
+  const lost=()=>failRoom(r,(words[243]))
   link.on('error',lost)
   link.on('close',lost)
   link.on('open',()=>{
@@ -1581,7 +1908,7 @@ function onlineStart(r) {
   r.ready=false
   r.otherReady=false
   limitSeconds=0
-  const self=profile?.identity?.nick||'Ты'
+  const self=profile?.identity?.nick||(words[152])
   names=r.host?[self,r.other]:[r.other,self]
   colors.splice(0,2,'#0958bd','#a22668')
   paintPlayers()
@@ -1611,7 +1938,7 @@ function applyState(m) {
 }
 function onlinePause(stopped) {
   room.dir=0
-  if(stopped)dialog('pause','Пауза',results(),['Продолжить',pause],home)
+  if(stopped)dialog('pause',(words[181]),results(),[(words[185]),pause],home)
   else show('play')
 }
 function requestRematch() {
@@ -1619,7 +1946,7 @@ function requestRematch() {
   room.ready=true
   sendRoom({type:'again'})
   if(room.otherReady && room.host)return hostStart()
-  $('#actions').firstElementChild.textContent='Ждём друга…'
+  $('#actions').firstElementChild.textContent=(words[244])
   $('#actions').firstElementChild.disabled=true
 }
 function receiveRoom(r,m) {
@@ -1667,7 +1994,7 @@ window.onpagehide=leaveRoom
 const fullscreenBtn = document.createElement("button");
 
 fullscreenBtn.innerHTML = "⛶";
-fullscreenBtn.title = "Полный экран";
+fullscreenBtn.title = (words[245]);
 fullscreenBtn.style.fontSize = "28px";
 fullscreenBtn.style.cursor = "pointer";
 
@@ -1707,3 +2034,58 @@ document.addEventListener("keydown", (event) => {
     }
 });
 if(location.protocol==='https:')prepareCoins()
+// The picker works without a Google account, external translation service or API key.
+const globe=document.createElement('button')
+globe.textContent='🌐'
+globe.id='languageGlobe'
+globe.title=words[247]
+globe.setAttribute('aria-label',words[247])
+globe.onclick=chooseLanguage
+settingsButton.before(globe)
+for(const [id,index] of Object.entries({start:246,duo:174,friends:206,records:84,events:11,help:230,accountName:16}))document.getElementById(id).textContent=words[index]
+$('#account').setAttribute('aria-label',words[16])
+$('main').setAttribute('aria-label',words[255])
+$('canvas').setAttribute('aria-label',words[251])
+$('nav').setAttribute('aria-label',words[252])
+$('#sound').title=words[253]
+document.querySelectorAll('#pad span').forEach((e,i)=>e.textContent='← '+words[[250,154,155][i]]+' →')
+if(rtlGame)$('#modal').dir='rtl'
+accountStyle.textContent+=`
+#modal article{box-sizing:border-box;max-height:90dvh;overflow:auto}
+#modal article:has(#languages){width:min(90vw,540px);padding:clamp(12px,2vw,24px);border-radius:22px}
+#languages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:38dvh;overflow:auto;padding:6px;overscroll-behavior:contain}
+#languages button,#languageSearch,#modal article:has(#languages) #actions button{font:bold clamp(14px,1.4vw,18px) Arial;padding:10px;margin:0;border-radius:14px;min-height:44px;overflow-wrap:anywhere}
+#languages button[aria-pressed=true]{color:#623400;background:linear-gradient(#fff78d,#ffb20a);text-shadow:none}
+#languageSearch{box-sizing:border-box;width:96%;border:2px solid #51dbff;color:#143872;margin-bottom:9px}
+#modal article:has(#languages) #actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#modal article:has(#languages) h2{font-size:clamp(22px,3vw,32px)}
+#modal article:has(#languages) p{margin:10px auto}
+html:not(:lang(ru)) #menu .modes button.play{white-space:normal;line-height:1.16}
+@media(orientation:landscape){html:not(:lang(ru)) #menu .modes{max-width:94%;align-items:stretch}html:not(:lang(ru)) #menu .modes button.play{font-size:2cqw;padding:1.1cqw 1.35cqw}}
+@media(orientation:portrait){nav:has(#languageGlobe:not([hidden])) button{width:9vw;min-width:32px;height:9vw;font-size:4.5vw}#account.googleAvatar + #menuNick{max-width:32vw}}
+`
+function setGameLanguage(code){
+  if(code===localeCode)return returnToMenu()
+  try{localStorage.setItem('coinsLanguage',code)}catch{ $('#languageError').textContent='Allow site storage to save the language.';return }
+  location.reload()
+}
+function chooseLanguage(){
+  const randomLanguage=()=>{
+    const choices=languageList.filter(([code])=>code!==localeCode)
+    setGameLanguage(choices[Math.floor(Math.random()*choices.length)][0])
+  }
+  dialog('info','🌐 '+words[247],'<input type="search" autocomplete="off" id="languageSearch"><span id="languages" dir="ltr"></span><span role="status" id="languageError"></span>', ['🎲 '+words[248],randomLanguage],home)
+  const search=$('#languageSearch'),list=$('#languages')
+  search.placeholder='🔎 '+words[249]
+  search.setAttribute('aria-label',words[249])
+  let localNames,englishNames
+  try{localNames=new Intl.DisplayNames([localeCode],{type:'language'});englishNames=new Intl.DisplayNames(['en'],{type:'language'})}catch{}
+  for(const [code,name] of languageList){
+    const b=document.createElement('button')
+    b.textContent=(code===localeCode?'✓ ':'')+name
+    b.type='button';b.lang=code;b.dir='auto';b.setAttribute('aria-pressed',String(code===localeCode))
+    b.dataset.search=[name,code,localNames?.of(code),englishNames?.of(code)].join(' ').toLowerCase()
+    b.onclick=()=>setGameLanguage(code);list.append(b)
+  }
+  search.oninput=()=>{for(const b of list.children)b.hidden=!b.dataset.search.includes(search.value.trim().toLowerCase())}
+}
