@@ -336,16 +336,9 @@ function celebrate(name) {
 }
 const chanceFormat = new Intl.NumberFormat(localeCode,{style:'percent',maximumFractionDigits:2})
 words.forEach((s,i)=>words[i]=gamePunctuation(s,localeCode))
-if(localeCode==='es') {
-  words[197]='¡ATRAPA'
-  words[255]='¡ATRAPA TESOROS!'
-  words[201]=words[201].replace(/^¡/,'')
-}
-if(localeCode==='hy') {
-  words[197]='ԲՌՆԻ՛Ր'
-  words[198]='ԳԱՆՁԵՐԸ։'
-  words[255]=words[197]+' '+words[198]
-}
+if(localeCode==='es') words[201]=words[201].replace(/^¡/,'')
+// The two menu lines and the browser tab share a punctuation-free title.
+for (const id of [197,198,255]) words[id]=words[id].replace(/[¡!！՛]/gu,'').trim()
 if(['ja','zh'].includes(localeCode))words[255]=words[197]+words[198]
 document.documentElement.lang=localeCode
 document.title=words[255]
