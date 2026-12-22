@@ -315,6 +315,38 @@ const translatedPacks = {
 "is": ["Smaragdarigning","Fleiri smaragdar · +20 hver","Demantavík","Fleiri demantar · +10 hver","Gullið sumar","Hver mynt gefur +3","Norðurljós","Hlutir falla 25% hægar","Stjörnubjört nótt","Fleiri stjörnur · +20 hver","s","Viðburðir","Handahófskenndur atburður hefst eftir 25 sekúndur.","Bónusinn varir í 16 sekúndur fyrir alla.","Það líða 25 sekúndur á milli atburða.","Minn prófíll","Aðgangur","Stillingar","Skráðu þig inn með Google til að nota sama notendanafn í öllum tækjum.","Skráðu þig inn með Google","Þagga","Kveikja á hljóði","Nafn í leiknum","Notendanafn","Google-nafn","Google-reikningur","Breyta nafni","Skrá út","Ekki tilgreint","Ekki tilgreint","Hleð prófíl…","Ekki tókst að hlaða prófíl. Athugaðu tenginguna.","Reyna aftur","Skrá út","Næsta","Vista","Vistar…","Hvað eigum við að kalla þig?","Nafnið þitt","Veldu hvaða nafn sem er fyrir leikinn.","Sláðu inn nafn.","Ekki tókst að breyta nafni. Reyndu aftur.","Til baka","Notendanafn","Notaðu 2–16 enska eða rússneska stafi, tölustafi eða _. Notendanafnið fylgir þessum reikningi.","Notaðu 2–16 stafi, tölustafi eða _. Engin bil.","Notendanafn er frátekið. Veldu annað.","Ekki tókst að vista notendanafn. Athugaðu tenginguna.","Besti árangur —","Met","Endurhlaða","Prófíll í þessu tæki.","Notaðu sama Google-prófíl í símanum og tölvunni.","PIN-númer virkar aðeins í þessum vafra.","Skrá inn með PIN-númeri","Stofna reikning","Tengist Google…","Ótengdur","Athugaðu tenginguna við Google.","Innskráning með Google","Afrita notendanafn og met? Afritið sem er vistað í tækinu helst óbreytt. PIN-númerið þitt er aldrei sent.","Afrita","Sleppa flutningi","Innskráningu ekki lokið","Leyfa sprettiglugga fyrir þennan leik.","Athugaðu tenginguna eða veldu reikninginn þinn aftur.","Ekki tókst að skrá út. Reyndu aftur.","Spilari","Samstillir…","Vistað á Google-prófílinn þinn","Samstilling mistókst. Ýttu á Endurhlaða.","Skrá inn","PIN-númer","Aðeins fyrir þennan leik og þennan vafra.","Búa til","Gælunafn verður að vera 2–16 stafir.","Sláðu inn 4–8 tölustafi.","Augnablik…","Gælunafnið er frátekið. Skráðu þig inn eða veldu annað.","Enginn prófíll fannst í þessum vafra.","Rangt PIN-númer.","Notaðu HTTPS og leyfðu geymslu gagna í vafranum.","Valmynd","Spila aftur","🏆 Met","Síðasti leikur","leikur","leikir","leikir","síðan","Spilaðu til að setja þitt fyrsta met!","Staða","Myntir","Stig","Hvenær","Stig kláruð","síðan þá","Met gilda þar til leiknum er lokað.","Algengt","🪙 Mynt","+1 mynt","Sjaldgæft","💣 Sprengja","−2 myntir, −1 líf","Mjög sjaldgæft","❄️ Ísmynt","Hægir á leiknum í 5 sek.","Epískt","💰 Gullpoki","+3 myntir","Goðsagnakennt","💎 Demantur","+5 myntir","Goðsögulegt","❤️ Hjarta","+1 líf","Guðdómlegt","⭐ Stjarna","+10 myntir","Himneskt","🟢 Smaragður","+15 myntir","Ofursjaldgæft","💣 Megasprengja","−10 myntir, −3 líf","Bankaðu, dragðu, smelltu eða notaðu ← → eða A / D.","Hver spilari stjórnar sínum helmingi.","Hlutur","Sjaldgæfni","Líkur","Áhrif","Hlutir og körfur fara hraðar með hverri sekúndu.","Umferðinni lýkur þegar lífin klárast.","Gegn AI","Veldu erfiðleikastig frá 1 til 5.","1 — auðvelt, 5 — mjög erfitt.","Þú spilar vinstra megin • A / D, örvatakkar eða snertiskjár.","Tölva (AI) • Erfiðleiki","Leiktími","Ótakmarkaður tími – telur upp frá núlli.","Niðurtalning – umferðinni lýkur við 00:00.","Fylgstu með lífunum í báðum stillingum.","∞ Ótakmarkað","Niðurtalning","Mínútur","Sekúndur","Næsta","Byrja","Mínútur og sekúndur verða að vera á bilinu 0–59.","Sekúndur verða að vera heiltala á bilinu 0 til 59.","Mínútur verða að vera heiltala á bilinu 0 til 59.","Þarf að vera að minnsta kosti 1 mínúta","Þú","Gervigreind ·","Spilari 1","Spilari 2","Rauður","Appelsínugulur","Gulur","Grænn","Ljósblár","Blár","Fjólublár","Bleikur","Turkís","Límónugrænn","Dökkrauður","Gullinn","Brúnn","Grár","Hvítur","Svartur","Litur spilara","Sérsniðinn litur","Tveir","Sláðu inn nöfn eða skildu reitina eftir tóma.","Vinstra megin · A / D","Hægra megin · ← / →","Sá sem safnar flestum myntum vinnur.","Byrja","Sleppa","Hlé","Safnaðar myntir —","Tími eftir","Liðinn tími","Halda áfram","Hlé (E)","Stig","❄ 5 s","Spilatími","Jafntefli!","Tíminn er úti! 00:00","Spila aftur","Leik lokið","Myntir —","• Stig","🏆 Bestu skor","GRÍPTU","FJÁRSJÓÐ!","Boð eru ekki tiltæk. Endurhlaða prófíl.","Boð","bauð þér að spila!","Spila saman?","Karfan þín er hægra megin.","Samþykkja","Hafna","Með vinum","Báðir spilarar verða að skrá sig inn með Google og velja gælunafn.","Leiðbeiningar fyrir tvo spilara","Gælunafnið þitt —","Sláðu inn gælunafn vinar þíns. Biddu viðkomandi um að opna aðalvalmyndina.","Bjóða","Notaðu 2–16 stafi, tölustafi eða undirstrik.","Þetta er þitt gælunafn. Sláðu inn gælunafn vinar þíns í staðinn.","Sendi boð…","Hætta við","Ekki tókst að senda boð. Athugaðu tenginguna.","Bíð eftir @",". Boðið rennur út eftir 90 sekúndur.","Boði boðið hafnað","Vinur þinn hafnaði boðinu.","Bjóða öðrum","Tíminn rann út. Reyndu aftur.","Athugaðu gælunafnið. Mögulega er nú þegar boð í bið.","Á einni tölvu","Veldu „Tveir spilarar“. Sá vinstra megin notar A og D, sá hægra megin notar ← og →. Í síma: dragðu fingurinn þínum megin á skjánum.","Á sitthvoru tækinu","Skráðu þig inn með Google. Veldu „Með vinum“, sláðu inn gælunafn og ýttu á „Bjóða“. Vinur þinn samþykkir boðið í aðalvalmyndinni. Þú spilar vinstra megin, vinur þinn hægra megin. Notaðu örvatakkana, A og D, eða snertiskjáinn.","Sigurvegari","— sá sem hefur flestar myntir þegar tíminn rennur út eða líf annars hvors spilarans klárast. Ýttu á E til að gera hlé.","Reglur","Gríptu fjársjóð og forðastu sprengjur.","Notaðu A og D, örvatakkana eða snertiskjá.","Hlutir og sjaldgæfni","Hlutir","Með vinum","Reyna aftur","Tengist","Bjóða vini","Tengist á netinu…","Herbergi ekki tiltækt. Athugaðu tenginguna þína og biddu vin þinn um að hafa leikinn opinn.","PeerJS ekki tiltækt. Athugaðu tenginguna þína og notaðu nútímalegan vafra.","Vinur þinn aftengdist.","Tenging rofnaði. Sendu nýtt boð.","Bíð eftir vini…","Heilskjár","Einn","Tungumál","Handahófskennt tungumál","Leita","Dragðu til að færa","Leiksvæði","Hlé / Hljóð","Hljóð","Gælunafn vinar","GRÍPTU FJÁRSJÓÐ!","2–16 stafir","4–8 tölustafir"]
 }
 const words=menuPack ? translatedPacks[localeCode] : phrases.map(row=>row[localeCode==='ru'?0:localeCode==='uz'?1:2])
+// Format game strings only. Keep player names, times and key bindings intact.
+function gamePunctuation(text, lang) {
+  let s = text.replace(/\.{3}/g,'…').replace(/[ \t]+([,.…،。！？])/g,'$1')
+  if (lang === 'fr') return s.replace(/\s*([!?;])/g,'\u202f$1').replace(/\s*:(?!\d)/g,'\u00a0:').replace(/\s*%/g,'\u00a0%')
+  if (lang === 'zh' || lang === 'ja') return s.replace(/\?/g,'？').replace(/!/g,'！').replace(/,(?!\d)\s*/g,lang==='ja'?'、':'，').replace(/\.(?=\s|$)\s*/g,'。').replace(/:(?!\d)\s*/g,'：')
+  if (['ar','fa','ur'].includes(lang)) {
+    s = s.replace(/\?/g,'؟').replace(/,(?!\d)/g,'،').replace(/;/g,'؛')
+    if (lang==='ur') s=s.replace(/\.(?=\s|$)/g,'۔')
+  }
+  if (lang==='el') s=s.replace(/\?/g,';')
+  if (lang==='hi'||lang==='bn') s=s.replace(/\.(?=\s|$)/g,'।')
+  return s
+}
+const isolateName = name => '\u2068'+name+'\u2069'
+function celebrate(name) {
+  const isolated = isolateName(name)
+  if(localeCode==='hy') return isolated+'։'
+  return (localeCode==='es'?'¡':'')+isolated+gamePunctuation('!',localeCode)
+}
+const chanceFormat = new Intl.NumberFormat(localeCode,{style:'percent',maximumFractionDigits:2})
+words.forEach((s,i)=>words[i]=gamePunctuation(s,localeCode))
+if(localeCode==='es') {
+  words[197]='¡ATRAPA'
+  words[255]='¡ATRAPA TESOROS!'
+  words[201]=words[201].replace(/^¡/,'')
+}
+if(localeCode==='hy') {
+  words[197]='ԲՌՆԻ՛Ր'
+  words[198]='ԳԱՆՁԵՐԸ։'
+  words[255]=words[197]+' '+words[198]
+}
+if(['ja','zh'].includes(localeCode))words[255]=words[197]+words[198]
 document.documentElement.lang=localeCode
 document.title=words[255]
 const rtlGame=['he','ar','fa','ur'].includes(localeCode)
@@ -373,6 +405,8 @@ function star(n, a, b, f, s, w) {
 }
 
 function label(str, x, y, size, f, s = '#113769', w = 5) {
+  const previousDirection = c.direction
+  c.direction = rtlGame && /[\u0590-\u08ff]/.test(str) ? 'rtl' : 'ltr'
   c.font = '1000 ' + size + 'px Arial';
   c.textAlign = 'center';
   c.lineJoin = 'round';
@@ -381,6 +415,7 @@ function label(str, x, y, size, f, s = '#113769', w = 5) {
   c.strokeText(str, x, y, size>=80?850:2000);
   c.fillStyle = f;
   c.fillText(str, x, y, size>=80?850:2000)
+  c.direction = previousDirection
 }
 
 function palm() {
@@ -1205,7 +1240,7 @@ function pickDrop(r) {
 function guide() {
   return (words[125]+"<br>"+words[126]) +
   ("<table class=\"guide\"><tr><th>"+words[127]+"</th><th>"+words[128]+"</th><th>"+words[129]+"</th><th>"+words[130]+"</th></tr>") +
-  drops.map(([k, chance, tier, color, name, effect]) => '<tr><td>' + name + '</td><td style="color:' + color + '">● ' + tier + '</td><td>' + String(chance).replace('.', ',') + '%</td><td>' + effect + '</td></tr>').join('') +
+  drops.map(([k, chance, tier, color, name, effect]) => '<tr><td>' + name + '</td><td style="color:' + color + '">● ' + tier + '</td><td>' + '<bdi>' + chanceFormat.format(chance/100) + '</bdi></td><td>' + effect + '</td></tr>').join('') +
   ("</table>"+words[131]+"<br>"+words[132])
 }
 $('#help').onclick = helpMenu
@@ -1421,7 +1456,7 @@ function safeName(i) {
 }
 
 function results() {
-  return players.map((player,i)=>'<span class="playerDot" style="background:'+colors[i]+'"></span> '+safeName(i)+' — '+player.score+' 🪙').join('<br>')
+  return players.map((player,i)=>'<span class="playerDot" style="background:'+colors[i]+'"></span> '+'<bdi>'+safeName(i)+'</bdi> — '+player.score+' 🪙').join('<br>')
 }
 
 function pause() {
@@ -1483,7 +1518,7 @@ function hud() {
   for (const player of players) {
     const node = player.side ? $('#life') : $('#points')
     const timer = player.freeze ? ' ❄' + Math.ceil(player.freeze) : ''
-    const markup = '<b>' + safeName(player.side) + '</b>🪙 ' + player.score +
+    const markup = '<b dir="auto">' + safeName(player.side) + '</b>🪙 ' + player.score +
       '　<span class="hearts">' + hearts(player.lives) + '</span>' + timer
     if (node.innerHTML !== markup) node.innerHTML = markup
   }
@@ -1510,7 +1545,7 @@ function finishRound(expired = false) {
   const [first, second] = players
   if (dual) {
     const winner = first.score > second.score ? names[0] : names[1]
-    const title = first.score === second.score ? (words[190]) : '🏆 ' + winner + '!'
+    const title = first.score === second.score ? (words[190]) : '🏆 ' + celebrate(winner)
     dialog('end', title, (expired ? (words[191]+"<br>") : '') + duration + results() + ("<br>"+words[93]+" ") + lvl(), room ? [(words[192]), requestRematch] : [(words[83]), match], home)
   } else {
     saveSoloScore()
@@ -1767,7 +1802,7 @@ function checkInbox(){
     if(yes&&item.at+90000>serverTime())connectRoom(item.token,item.nick)
     else {cloudAPI.d.remove(item.ref).catch(()=>{});show('menu')}
   }
-  dialog('info',(words[200]),("<b id=\"inviteSender\"></b> "+words[201]+"<br>"+words[202]+"<br>"+words[203]), [(words[204]),()=>reply(true)],[(words[205]),()=>reply(false)])
+  dialog('info',(words[200]),((localeCode==='es'?'¡':'')+"<b dir=\"auto\" id=\"inviteSender\"></b> "+words[201]+"<br>"+words[202]+"<br>"+words[203]), [(words[204]),()=>reply(true)],[(words[205]),()=>reply(false)])
   $('#inviteSender').textContent='@'+item.nick
   promptTimer=setTimeout(closePrompt,Math.max(0,item.at+90000-serverTime()))
 }
@@ -2047,7 +2082,8 @@ $('canvas').setAttribute('aria-label',words[251])
 $('nav').setAttribute('aria-label',words[252])
 $('#sound').title=words[253]
 document.querySelectorAll('#pad span').forEach((e,i)=>e.textContent='← '+words[[250,154,155][i]]+' →')
-if(rtlGame)$('#modal').dir='rtl'
+for (const el of document.querySelectorAll('#modal, #menu button, #level')) el.dir=rtlGame?'rtl':'ltr'
+for (const el of document.querySelectorAll('#menuNick b, #account span')) el.dir='auto'
 accountStyle.textContent+=`
 #modal article{box-sizing:border-box;max-height:90dvh;overflow:auto}
 #modal article:has(#languages){width:min(90vw,540px);padding:clamp(12px,2vw,24px);border-radius:22px}
