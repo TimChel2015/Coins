@@ -841,7 +841,7 @@ function switchProfile(next) {
   loadRecords()
   show('menu')
 }
-// Google sign-in and private top five. Local profiles remain independent.
+// Google sign-in. Guest scores stay on this device.
 let cloudAPI, cloudReady, cloudStatus = '', cloudUser, pendingGoogle
 function accountMenu() {
   if (profile?.google) {
@@ -852,14 +852,64 @@ function accountMenu() {
     $('#cloudStatus').textContent=cloudStatus
     return
   }
-  if(profile){
-    dialog('info',(words[15]),("<b id=\"profileTitle\"></b><br>"+words[48]+" ")+(best[0]?.[0] || 0)+(" 🪙<br>"+words[51]),
-      [(words[19]),googleMenu],[(words[49]),()=>$('#records').onclick()], [(words[33]),()=>switchProfile(null)],home)
-    $('#profileTitle').textContent=profile.name
-    return
-  }
-  dialog('info',(words[16]),(words[52]+"<br>"+words[53]),
-    [(words[19]),googleMenu],[(words[54]),()=>profileForm(false)],[(words[55]),()=>profileForm(true)],home)
+  signInPanel(false)
+}
+const signInMessages = {
+  "ru": "Чтобы играть с друзьями, войдите через Google. Если у вас ещё нет игрового аккаунта, мы создадим его при первом входе.",
+  "en": "Sign in with Google to play with friends. Your game account is created the first time you sign in.",
+  "uz": "Do‘stlaringiz bilan o‘ynash uchun Google orqali kiring. Birinchi kirishda o‘yin hisobingiz yaratiladi.",
+  "uk": "Щоб грати з друзями, увійдіть через Google. Під час першого входу буде створено ігровий акаунт.",
+  "he": "כדי לשחק עם חברים, היכנסו דרך Google. חשבון המשחק ייווצר בכניסה הראשונה.",
+  "ar": "سجّل الدخول باستخدام Google للعب مع الأصدقاء. سيُنشأ حساب اللعبة عند تسجيل الدخول لأول مرة.",
+  "fr": "Connectez-vous avec Google pour jouer avec vos amis. Votre compte de jeu sera créé à la première connexion.",
+  "de": "Melde dich mit Google an, um mit Freunden zu spielen. Dein Spielkonto wird bei der ersten Anmeldung erstellt.",
+  "es": "Inicia sesión con Google para jugar con amigos. Tu cuenta de juego se creará al iniciar sesión por primera vez.",
+  "it": "Accedi con Google per giocare con gli amici. Il tuo account di gioco verrà creato al primo accesso.",
+  "pt": "Entre com o Google para jogar com amigos. Sua conta de jogo será criada no primeiro acesso.",
+  "tr": "Arkadaşlarınla oynamak için Google ile oturum aç. Oyun hesabın ilk girişte oluşturulur.",
+  "zh": "使用 Google 登录即可与好友一起玩。首次登录时会自动创建游戏账号。",
+  "ja": "友達と遊ぶには Google でログインしてください。初回ログイン時にゲームアカウントが作成されます。",
+  "ko": "친구와 플레이하려면 Google로 로그인하세요. 처음 로그인할 때 게임 계정이 만들어집니다.",
+  "hi": "दोस्तों के साथ खेलने के लिए Google से साइन इन करें। पहली बार साइन इन करने पर गेम खाता बन जाएगा।",
+  "kk": "Достарыңызбен ойнау үшін Google арқылы кіріңіз. Ойын тіркелгісі алғаш кіргенде жасалады.",
+  "ky": "Досторуңуз менен ойноо үчүн Google аркылуу кириңиз. Оюн аккаунту биринчи жолу киргенде түзүлөт.",
+  "tg": "Барои бозӣ бо дӯстон тавассути Google ворид шавед. Ҳисоби бозӣ ҳангоми воридшавии аввал сохта мешавад.",
+  "az": "Dostlarla oynamaq üçün Google ilə daxil olun. Oyun hesabınız ilk girişdə yaradılacaq.",
+  "hy": "Ընկերների հետ խաղալու համար մուտք գործեք Google-ի միջոցով։ Խաղի հաշիվը կստեղծվի առաջին մուտքի ժամանակ։",
+  "ka": "მეგობრებთან სათამაშოდ შედით Google-ით. თამაშის ანგარიში პირველი შესვლისას შეიქმნება.",
+  "be": "Каб гуляць з сябрамі, увайдзіце праз Google. Гульнявы акаўнт будзе створаны пры першым уваходзе.",
+  "pl": "Zaloguj się przez Google, aby grać ze znajomymi. Konto w grze powstanie przy pierwszym logowaniu.",
+  "nl": "Log in met Google om met vrienden te spelen. Je spelaccount wordt bij de eerste aanmelding aangemaakt.",
+  "sv": "Logga in med Google för att spela med vänner. Ditt spelkonto skapas första gången du loggar in.",
+  "no": "Logg inn med Google for å spille med venner. Spillkontoen opprettes første gang du logger inn.",
+  "fi": "Kirjaudu Googlella pelataksesi ystävien kanssa. Pelitili luodaan ensimmäisellä kirjautumiskerralla.",
+  "da": "Log ind med Google for at spille med venner. Din spilkonto oprettes første gang du logger ind.",
+  "el": "Συνδεθείτε μέσω Google για να παίξετε με φίλους. Ο λογαριασμός παιχνιδιού δημιουργείται στην πρώτη σύνδεση.",
+  "cs": "Přihlaste se přes Google a hrajte s přáteli. Herní účet se vytvoří při prvním přihlášení.",
+  "sk": "Prihláste sa cez Google a hrajte s priateľmi. Herný účet sa vytvorí pri prvom prihlásení.",
+  "hu": "Jelentkezz be a Google-lal, hogy a barátaiddal játszhass. A játékfiókod az első bejelentkezéskor jön létre.",
+  "ro": "Conectează-te cu Google pentru a juca cu prietenii. Contul de joc se creează la prima conectare.",
+  "bg": "Влезте с Google, за да играете с приятели. Игровият акаунт се създава при първото влизане.",
+  "sr": "Пријавите се преко Google-а да бисте играли са пријатељима. Налог за игру се креира при првој пријави.",
+  "hr": "Prijavite se putem Googlea za igru s prijateljima. Račun za igru stvara se pri prvoj prijavi.",
+  "lt": "Prisijunkite per „Google“, kad galėtumėte žaisti su draugais. Žaidimo paskyra sukuriama pirmą kartą prisijungus.",
+  "lv": "Lai spēlētu ar draugiem, pierakstieties ar Google. Spēles konts tiks izveidots pirmajā pierakstīšanās reizē.",
+  "et": "Sõpradega mängimiseks logi sisse Google’i kaudu. Mängukonto luuakse esimesel sisselogimisel.",
+  "th": "ลงชื่อเข้าใช้ด้วย Google เพื่อเล่นกับเพื่อน ระบบจะสร้างบัญชีเกมเมื่อเข้าสู่ระบบครั้งแรก",
+  "vi": "Đăng nhập bằng Google để chơi với bạn bè. Tài khoản trò chơi sẽ được tạo khi bạn đăng nhập lần đầu.",
+  "id": "Masuk dengan Google untuk bermain bersama teman. Akun game dibuat saat pertama kali masuk.",
+  "ms": "Log masuk dengan Google untuk bermain dengan rakan. Akaun permainan akan dibuat semasa log masuk pertama.",
+  "fa": "برای بازی با دوستان با Google وارد شوید. حساب بازی در اولین ورود ساخته می‌شود.",
+  "ur": "دوستوں کے ساتھ کھیلنے کے لیے Google سے سائن ان کریں۔ پہلی بار سائن ان کرنے پر گیم اکاؤنٹ بن جائے گا۔",
+  "bn": "বন্ধুদের সঙ্গে খেলতে Google দিয়ে সাইন ইন করুন। প্রথমবার সাইন ইন করলে গেম অ্যাকাউন্ট তৈরি হবে।",
+  "sw": "Ingia kwa Google ili kucheza na marafiki. Akaunti yako ya mchezo itaundwa utakapoingia kwa mara ya kwanza.",
+  "mn": "Найзуудтайгаа тоглохын тулд Google-ээр нэвтэрнэ үү. Анх нэвтрэхэд тоглоомын бүртгэл үүснэ.",
+  "is": "Skráðu þig inn með Google til að spila með vinum. Leikjareikningur verður til við fyrstu innskráningu."
+}
+function signInPanel(friends) {
+  const message = signInMessages[localeCode] || words[207]
+  dialog('info', words[friends ? 206 : 16], message,
+    [words[19], () => { friendIntent = friends; googleMenu() }], home)
 }
 function cloudMessage(text){
   cloudStatus=text
@@ -901,35 +951,28 @@ function googleMenu(){
     })
     return
   }
-  if(best.length || profile){
-    dialog('info',(words[59]),(words[60]),
-      [(words[61]),()=>loginCoins(true)],[(words[62]),()=>loginCoins(false)],home)
-  }else loginCoins(false)
+  loginCoins()
 }
-async function loginCoins(copy){
+async function loginCoins(){
   if(pendingGoogle)return
   pendingGoogle=true
   const {a,auth}=cloudAPI
-  const local=copy?{name:profile?.name,best:[...best],ages:{...ages}}:null
   try{
     const provider=new a.GoogleAuthProvider()
     provider.setCustomParameters({prompt:'select_account'})
     const result=auth.currentUser || (await a.signInWithPopup(auth,provider)).user
     cloudUser=result
-    if(mode==='info')useCoins(result,local)
+    if(mode==='info')useCoins(result)
   }catch(err){
-    if(mode==='info')dialog('info',(words[63]),err.code==='auth/popup-blocked'?(words[64]):(words[65]), [(words[32]),()=>loginCoins(copy)],home)
+    if(mode==='info')dialog('info',(words[63]),err.code==='auth/popup-blocked'?(words[64]):(words[65]), [(words[32]),googleMenu],home)
   }finally{pendingGoogle=false}
 }
 async function logoutCoins(){
   try{await cloudAPI.a.signOut(cloudAPI.auth);cloudUser=null;if(mode==='info')switchProfile(null)}catch{cloudMessage((words[66]))}
 }
-function useCoins(user,local){
+function useCoins(user){
   if(profile?.google)return
-  switchProfile({name:local?.name||(words[67]),id:'google-'+user.uid,google:true})
-  if(local){
-    best=uniqueRecords([...best,...local.best]); ages={...local.ages,...ages};storeRecords()
-  }
+  switchProfile({name:words[67],id:'google-'+user.uid,google:true})
   readIdentity(profile)
   syncCoins(true)
 }
@@ -967,48 +1010,6 @@ async function syncCoins(refresh=false){
 window.addEventListener('online',()=>syncCoins())
 window.addEventListener('focus',()=>{if(mode==='menu'&&profile?.google)syncCoins()})
 accountButton.onclick = accountMenu
-function profileForm(create) {
-  dialog('info',create?(words[55]):(words[71]),
-    ("<span class=\"accountForm\"><label>"+words[23]+"<input id=\"playerName\" maxlength=\"16\" autocomplete=\"off\" placeholder=\""+words[256]+"\"></label>")+
-    ("<label>"+words[72]+"<input id=\"playerPin\" type=\"password\" inputmode=\"numeric\" maxlength=\"8\" autocomplete=\"off\" placeholder=\""+words[257]+"\"></label></span>")+
-    ("<span id=\"accountNotice\" role=\"status\">"+words[73]+"</span>"),
-    [create?(words[74]):(words[71]),()=>authenticate(create)], [(words[42]),accountMenu],home)
-  $('#playerPin').onkeydown = e=>{
-    if(e.key==='Enter'&&!e.repeat)authenticate(create)
-  }
-  $('#playerName').onkeydown = e=>{if(e.key==='Enter')$('#playerPin').focus()}
-}
-async function pinHash(pin,salt) {
-  const key = await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits'])
-  const bits = await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:new Uint8Array(salt)},key,256)
-  return Array.from(new Uint8Array(bits)).join('-')
-}
-async function authenticate(create) {
-  const notice = $('#accountNotice'), button = $('#actions').firstElementChild
-  if(button.disabled)return
-  const name = $('#playerName').value.trim().normalize('NFC')
-  const pin = $('#playerPin').value
-  if (name.length<2||name.length>16) {notice.textContent=(words[75]);return}
-  if(!/^[0-9]{4,8}$/.test(pin)){notice.textContent=(words[76]);return}
-  const key='coinsProfile:v1:'+name.toLowerCase()
-  button.disabled=true
-  notice.textContent=(words[77])
-  try {
-    const existing=JSON.parse(localStorage.getItem(key)||'null')
-    if(create&&existing){notice.textContent=(words[78]);return}
-    if(!create&&!existing){notice.textContent=(words[79]);return}
-    const salt=existing?.salt || Array.from(crypto.getRandomValues(new Uint8Array(16)))
-    const hash=await pinHash(pin,salt)
-    if(!notice.isConnected || mode!=='info')return
-    if(existing&&hash!==existing.hash){notice.textContent=(words[80]);return}
-    const entry=existing || {name,id:salt.join('-'),hash,salt}
-    if(create) localStorage.setItem(key,JSON.stringify(entry))
-    $('#playerPin').value=''
-    switchProfile({name:entry.name,id:entry.id})
-    $('#modal p').replaceChildren()
-  }catch {notice.textContent=(words[81])}
-  finally {button.disabled=false}
-}
 function loadRecords() {
   best=[]
   ages={}
@@ -1178,8 +1179,6 @@ function storeRecords() {
 
 function returnToMenu() {
   friendIntent=false
-  const pinField = $('#playerPin')
-  if(pinField) pinField.value = ''
   if(room) leaveRoom()
   if (mode === 'pause' && !dual) saveSoloScore()
   show('menu')
@@ -1801,7 +1800,7 @@ function checkInbox(){
 }
 function onlineMenu(){
   if(!profile?.google){
-    dialog('info',(words[206]),(words[207]), [(words[19]),()=>{friendIntent=true;googleMenu()}],[(words[208]),duoGuide],home)
+    signInPanel(true)
     return
   }
   if(!profile.identity){friendIntent=true;readIdentity(profile,true);return}
