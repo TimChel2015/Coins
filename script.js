@@ -700,6 +700,47 @@ function loadedBasket(pos, side) {
 let mode = 'menu', time = 0, items = [], fx = [], keys = {}
 let audio, on = true, best = [], saved = true, ages = {}
 let profile = null
+
+// Per-player progress. Merge device totals by maximum so sync retries never double credit.
+const social={"ru":["Играть по сети","Мои друзья","Добавить в друзья","Заявка в друзья","Заявка отправлена","Игрок не найден","Всего монет","В друзьях с"],"en":["Play online","My friends","Add friend","Friend request","Request sent","Player not found","Total coins","Friends since"],"uz":["Onlayn o‘ynash","Do‘stlarim","Do‘stlik taklif qilish","Do‘stlik so‘rovi","So‘rov yuborildi","O‘yinchi topilmadi","Jami tangalar","Do‘stlik sanasi"],"uk":["Грати онлайн","Мої друзі","Додати в друзі","Запит на дружбу","Запит надіслано","Гравця не знайдено","Усього монет","Друзі з"],"he":["משחק ברשת","החברים שלי","הוספה לחברים","בקשת חברות","הבקשה נשלחה","השחקן לא נמצא","סך המטבעות","חברים מאז"],"ar":["العب عبر الإنترنت","أصدقائي","إضافة صديق","طلب صداقة","أُرسل الطلب","لم يتم العثور على اللاعب","مجموع العملات","أصدقاء منذ"],"fr":["Jouer en ligne","Mes amis","Ajouter en ami","Demande d’amitié","Demande envoyée","Joueur introuvable","Total de pièces","Amis depuis"],"de":["Online spielen","Meine Freunde","Freund hinzufügen","Freundschaftsanfrage","Anfrage gesendet","Spieler nicht gefunden","Münzen insgesamt","Befreundet seit"],"es":["Jugar en línea","Mis amigos","Añadir amigo","Solicitud de amistad","Solicitud enviada","Jugador no encontrado","Monedas totales","Amigos desde"],"it":["Gioca online","I miei amici","Aggiungi amico","Richiesta di amicizia","Richiesta inviata","Giocatore non trovato","Monete totali","Amici dal"],"pt":["Jogar online","Meus amigos","Adicionar amigo","Pedido de amizade","Pedido enviado","Jogador não encontrado","Total de moedas","Amigos desde"],"tr":["Çevrimiçi oyna","Arkadaşlarım","Arkadaş ekle","Arkadaşlık isteği","İstek gönderildi","Oyuncu bulunamadı","Toplam altın","Arkadaşlık tarihi"],"zh":["在线游戏","我的好友","添加好友","好友请求","已发送请求","找不到玩家","金币总数","成为好友的日期"],"ja":["オンライン対戦","フレンド","フレンド追加","フレンド申請","申請済み","プレイヤーが見つかりません","合計コイン","フレンドになった日"],"ko":["온라인 게임","내 친구","친구 추가","친구 요청","요청 전송됨","플레이어를 찾을 수 없습니다","총 코인","친구가 된 날"],"hi":["ऑनलाइन खेलें","मेरे दोस्त","दोस्त बनाएँ","दोस्ती का अनुरोध","अनुरोध भेजा गया","खिलाड़ी नहीं मिला","कुल सिक्के","दोस्ती की तारीख"],"kk":["Онлайн ойнау","Достарым","Дос қосу","Достық сұрауы","Сұрау жіберілді","Ойыншы табылмады","Барлық монета","Достық күні"],"ky":["Онлайн ойноо","Досторум","Дос кошуу","Достук өтүнүчү","Өтүнүч жөнөтүлдү","Оюнчу табылган жок","Жалпы тыйындар","Достук күнү"],"tg":["Бозии онлайн","Дӯстони ман","Иловаи дӯст","Дархости дӯстӣ","Дархост фиристода шуд","Бозигар ёфт нашуд","Ҳамаи тангаҳо","Санаи дӯстӣ"],"az":["Onlayn oyna","Dostlarım","Dost əlavə et","Dostluq sorğusu","Sorğu göndərildi","Oyunçu tapılmadı","Ümumi sikkələr","Dostluq tarixi"],"hy":["Խաղալ առցանց","Իմ ընկերները","Ավելացնել ընկեր","Ընկերության հայտ","Հայտն ուղարկված է","Խաղացողը չի գտնվել","Ընդհանուր մետաղադրամներ","Ընկերության ամսաթիվ"],"ka":["ონლაინ თამაში","ჩემი მეგობრები","მეგობრის დამატება","მეგობრობის თხოვნა","თხოვნა გაიგზავნა","მოთამაშე ვერ მოიძებნა","სულ მონეტები","მეგობრობის თარიღი"],"be":["Гуляць анлайн","Мае сябры","Дадаць у сябры","Запыт у сябры","Запыт адпраўлены","Гулец не знойдзены","Усяго манет","Сябры з"],"pl":["Graj online","Moi znajomi","Dodaj znajomego","Zaproszenie do znajomych","Wysłano zaproszenie","Nie znaleziono gracza","Łącznie monet","Znajomi od"],"nl":["Online spelen","Mijn vrienden","Vriend toevoegen","Vriendschapsverzoek","Verzoek verzonden","Speler niet gevonden","Totaal munten","Vrienden sinds"],"sv":["Spela online","Mina vänner","Lägg till vän","Vänförfrågan","Förfrågan skickad","Spelaren hittades inte","Totalt antal mynt","Vänner sedan"],"no":["Spill på nett","Mine venner","Legg til venn","Venneforespørsel","Forespørsel sendt","Fant ikke spilleren","Mynter totalt","Venner siden"],"fi":["Pelaa verkossa","Kaverit","Lisää kaveri","Kaveripyyntö","Pyyntö lähetetty","Pelaajaa ei löytynyt","Kolikot yhteensä","Kavereita alkaen"],"da":["Spil online","Mine venner","Tilføj ven","Venneanmodning","Anmodning sendt","Spiller ikke fundet","Mønter i alt","Venner siden"],"el":["Παιχνίδι online","Οι φίλοι μου","Προσθήκη φίλου","Αίτημα φιλίας","Το αίτημα στάλθηκε","Ο παίκτης δεν βρέθηκε","Σύνολο νομισμάτων","Φίλοι από"],"cs":["Hrát online","Moji přátelé","Přidat přítele","Žádost o přátelství","Žádost odeslána","Hráč nenalezen","Celkem mincí","Přátelé od"],"sk":["Hrať online","Moji priatelia","Pridať priateľa","Žiadosť o priateľstvo","Žiadosť odoslaná","Hráč sa nenašiel","Spolu mincí","Priatelia od"],"hu":["Online játék","Barátaim","Barát hozzáadása","Barátkérelem","Kérelem elküldve","Nincs ilyen játékos","Összes érme","Barátság kezdete"],"ro":["Joacă online","Prietenii mei","Adaugă prieten","Cerere de prietenie","Cerere trimisă","Jucător negăsit","Total monede","Prieteni din"],"bg":["Играй онлайн","Моите приятели","Добави приятел","Покана за приятелство","Поканата е изпратена","Няма такъв играч","Общо монети","Приятели от"],"sr":["Играј онлајн","Моји пријатељи","Додај пријатеља","Захтев за пријатељство","Захтев је послат","Играч није пронађен","Укупно новчића","Пријатељи од"],"hr":["Igraj online","Moji prijatelji","Dodaj prijatelja","Zahtjev za prijateljstvo","Zahtjev poslan","Igrač nije pronađen","Ukupno novčića","Prijatelji od"],"lt":["Žaisti internetu","Mano draugai","Pridėti draugą","Draugystės prašymas","Prašymas išsiųstas","Žaidėjas nerastas","Iš viso monetų","Draugai nuo"],"lv":["Spēlēt tiešsaistē","Mani draugi","Pievienot draugu","Draudzības pieprasījums","Pieprasījums nosūtīts","Spēlētājs nav atrasts","Kopā monētu","Draugi kopš"],"et":["Mängi võrgus","Minu sõbrad","Lisa sõber","Sõbrakutse","Kutse saadetud","Mängijat ei leitud","Münte kokku","Sõbrad alates"],"th":["เล่นออนไลน์","เพื่อนของฉัน","เพิ่มเพื่อน","คำขอเป็นเพื่อน","ส่งคำขอแล้ว","ไม่พบผู้เล่น","เหรียญทั้งหมด","เป็นเพื่อนตั้งแต่"],"vi":["Chơi trực tuyến","Bạn bè","Kết bạn","Lời mời kết bạn","Đã gửi lời mời","Không tìm thấy người chơi","Tổng số xu","Bạn bè từ"],"id":["Main daring","Teman saya","Tambah teman","Permintaan pertemanan","Permintaan terkirim","Pemain tidak ditemukan","Total koin","Berteman sejak"],"ms":["Main dalam talian","Rakan saya","Tambah rakan","Permintaan rakan","Permintaan dihantar","Pemain tidak ditemui","Jumlah syiling","Berkawan sejak"],"fa":["بازی آنلاین","دوستان من","افزودن دوست","درخواست دوستی","درخواست ارسال شد","بازیکن پیدا نشد","مجموع سکه‌ها","تاریخ دوستی"],"ur":["آن لائن کھیلیں","میرے دوست","دوست بنائیں","دوستی کی درخواست","درخواست بھیج دی گئی","کھلاڑی نہیں ملا","کل سکے","دوستی کی تاریخ"],"bn":["অনলাইনে খেলুন","আমার বন্ধুরা","বন্ধু যোগ করুন","বন্ধুত্বের অনুরোধ","অনুরোধ পাঠানো হয়েছে","খেলোয়াড় পাওয়া যায়নি","মোট কয়েন","বন্ধুত্বের তারিখ"],"sw":["Cheza mtandaoni","Marafiki zangu","Ongeza rafiki","Ombi la urafiki","Ombi limetumwa","Mchezaji hajapatikana","Jumla ya sarafu","Marafiki tangu"],"mn":["Онлайнаар тоглох","Миний найзууд","Найз нэмэх","Найзын хүсэлт","Хүсэлт илгээгдлээ","Тоглогч олдсонгүй","Нийт зоос","Найзалсан огноо"],"is":["Spila á netinu","Vinir mínir","Bæta við vini","Vinabeiðni","Beiðni send","Spilari fannst ekki","Samtals mynt","Vinir síðan"]}[localeCode]
+const gameNick=n=>typeof n==='string'&&/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(n)
+const tokenHex=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+const walletDevice=(()=>{try{const k='coinsDeviceV1';return localStorage[k]||(localStorage[k]=tokenHex())}catch{return tokenHex()}})()
+let progress={coins:{},friends:{}},roundPurse=null
+function mergeProgress(a,b){
+  const coins=Object.create(null),friends=Object.create(null)
+  for(const doc of [a,b]){
+    for(const [id,n] of Object.entries(doc?.coins||{}))if(/^[a-f0-9]{32}$/.test(id)&&Number.isSafeInteger(n)&&n>=0)coins[id]=Math.max(coins[id]||0,n)
+    for(const f of Object.values(doc?.friends||{})){
+      if(!gameNick(f?.nick)||!Number.isSafeInteger(f.at)||f.at<1||f.at>8640000000000000)continue
+      const k=f.nick.toLowerCase()
+      if(!friends[k]||friends[k].at<f.at)friends[k]={nick:f.nick,at:f.at,face:faces.includes(f.face)?f.face:'👤'}
+    }
+  }
+  return {coins,friends}
+}
+function readProgress(){try{return JSON.parse(localStorage.getItem(recordKey('coinsProgressV1')))}catch{return null}}
+function showBalance(){
+  const total=Object.values(progress.coins).reduce((n,v)=>n+v,0)
+  const el=$('#coinBank');if(!el)return
+  el.textContent='🪙 '+total.toLocaleString(localeCode);el.title=social[6];el.setAttribute('aria-label',social[6]+' '+total)
+}
+function saveProgress(){
+  progress=mergeProgress(readProgress(),progress)
+  try{localStorage.setItem(recordKey('coinsProgressV1'),JSON.stringify(progress))}catch{}
+  showBalance()
+}
+function bankRound(){
+  const round=roundPurse;roundPurse=null
+  if(!round||round.owner!==profile)return
+  const score=players[round.side]?.score
+  if(!Number.isSafeInteger(score)||score<=0)return
+  progress=mergeProgress(readProgress(),progress)
+  progress.coins[walletDevice]=(progress.coins[walletDevice]||0)+score
+  saveProgress();if(dual)syncCoins()
+}
+window.addEventListener('storage',e=>{if(e.key===recordKey('coinsProgressV1')){progress=mergeProgress(progress,readProgress());showBalance()}})
+
 const accountButton = $('#account')
 function recordKey(base) {
   return profile ? base + ':' + profile.id : base
@@ -992,7 +1033,7 @@ function acceptIdentity(p,value){
   p.name=value.nick
   renderAccount()
   listenForFriends(p)
-  if(friendIntent)queueMicrotask(()=>{if(identityActive(p))onlineMenu()})
+  if(friendIntent)queueMicrotask(()=>{if(identityActive(p))(friendIntent==='list'?friendsMenu:onlineMenu)()})
 }
 async function readIdentity(p,explicit=false){
   if(!identityActive(p))return
@@ -1159,7 +1200,7 @@ function prepareCoins(){
         if(room)leaveRoom()
         profile=null
         renderAccount()
-        if($('#inviteSender') || $('#waitingNick') || $('#joinCode') || $('#googleDetails') || $('#cloudStatus') || $('#identityField') || $('#identityLoading'))show('menu')
+        if($('#palList') || $('#palStatus') || $('#inviteSender') || $('#waitingNick') || $('#joinCode') || $('#googleDetails') || $('#cloudStatus') || $('#identityField') || $('#identityLoading'))show('menu')
         loadRecords()
       }
       if(!user || pendingGoogle || profile)return
@@ -1215,20 +1256,22 @@ function combineCoins(value,local){
     }
   }
   const name=typeof data.name==='string'&&data.name.trim()?data.name.slice(0,16):local.name
-  return {name,best:rows,ages:history}
+  return {name,best:rows,ages:history,...mergeProgress(data,local)}
 }
 let syncSeq=0
 async function syncCoins(refresh=false){
   if(!profile?.google||!cloudAPI||!cloudUser||profile.id!=='google-'+cloudUser.uid)return
   const seq=++syncSeq, active=profile, {d,db}=cloudAPI
   const record=d.ref(db,'players/'+cloudUser.uid)
-  const local={name:profile.name,best:[...best],ages:{...ages}}
+  const local={...mergeProgress(progress),name:profile.name,best:[...best],ages:{...ages}}
   cloudMessage((words[68]))
   try{
     const result=await d.runTransaction(record,value=>JSON.stringify(combineCoins(value,local)),{applyLocally:false})
     if(seq!==syncSeq||active!==profile)return
     const merged=combineCoins(result.snapshot.val(),local)
     best=merged.best; ages=merged.ages; profile.name=profile.identity?.nick || merged.name
+    progress=mergeProgress(progress,merged);saveProgress()
+    if($('#palList')&&mode==='info')renderFriends()
     renderAccount()
     storeRecords()
     cloudMessage((words[69]))
@@ -1239,6 +1282,7 @@ window.addEventListener('online',()=>syncCoins())
 window.addEventListener('focus',()=>{if(mode==='menu'&&profile?.google)syncCoins()})
 accountButton.onclick = accountMenu
 function loadRecords() {
+  progress=mergeProgress(readProgress());showBalance()
   best=[]
   ages={}
   saved=true
@@ -1409,6 +1453,7 @@ function storeRecords() {
 
 function returnToMenu() {
   friendIntent=false
+  if(mode==='pause')bankRound()
   if(room) leaveRoom()
   if (mode === 'pause' && !dual) saveSoloScore()
   show('menu')
@@ -1595,6 +1640,7 @@ function begin() {
   time = 0
   elapsed = 0
   players = dual ? [new Player(0, true), new Player(1, true)] : [new Player(0, false)]
+  roundPurse={owner:profile,side:room&&!room.host?1:0}
   $('#hud').className = dual ? 'dual' : '';
   items = [];
   fx = [];
@@ -1818,6 +1864,7 @@ function celebrate(o, k, n) {
 }
 
 function finishRound(expired = false) {
+  bankRound()
   if(room) {
     room.phase='done'
     if(room.host)syncRoom(true)
@@ -2061,7 +2108,11 @@ function listenForFriends(p){
     incoming=[]
     snapshot.forEach(child=>{
       const v=child.val()
-      if(v.at+90000>serverTime())incoming.push({...v,ref:child.ref})
+      if(!gameNick(v?.nick)||typeof v.token!=='string'||!Number.isFinite(v.at)||child.key!==v.nick.toLowerCase())return
+      const kind=friendKind(v),entry={...v,ref:child.ref}
+      if(v.at+(kind?friendLife:90000)<=serverTime())return
+      if(kind===2||kind===3){receiveFriendReply(entry);return}
+      incoming.push(entry)
     })
     if(promptToken&&!incoming.some(v=>v.token===promptToken))closePrompt()
     else checkInbox()
@@ -2072,10 +2123,11 @@ function closePrompt(){
   if(mode==='info' && $('#inviteSender'))show('menu')
 }
 function checkInbox(){
-  if((mode!=='menu' && !(mode==='info' && $('#joinCode')))||room||promptToken||!profile?.identity)return
-  const item=incoming.find(v=>v.at+90000>serverTime())
+  if((mode!=='menu' && !(mode==='info' && ($('#joinCode')||$('#palList'))))||room||promptToken||!profile?.identity)return
+  const item=incoming.find(v=>v.at+(friendKind(v)?friendLife:90000)>serverTime())
   if(!item)return
   promptToken=item.token
+  if(friendKind(item)===1)return friendRequest(item)
   const reply=yes=>{
     if(promptToken!==item.token)return
     clearTimeout(promptTimer);promptToken=''
@@ -2087,26 +2139,140 @@ function checkInbox(){
   $('#inviteSender').textContent='@'+item.nick
   promptTimer=setTimeout(closePrompt,Math.max(0,item.at+90000-serverTime()))
 }
-function onlineMenu(){
-  if(!profile?.google){
-    signInPanel(true)
-    return
+
+// Only game nicknames and preset icons cross the invitation channel.
+const friendLife=7*86400000
+const friendKind=v=>/^f31e[123][a-f0-9]{27}$/.test(v.token)?Number(v.token[4]):0
+const friendIcon=v=>faces[parseInt(v.token[5],16)]||'👤'
+const friendCode=(type,nonce)=>'f31e'+type+Math.max(0,faces.indexOf(myFace().value)).toString(16)+nonce
+const pendingKey=nick=>recordKey('coinsFriendV1.'+nick.toLowerCase())
+let pendingFriends=new Map()
+function pendingFor(nick){const k=pendingKey(nick);try{return JSON.parse(localStorage.getItem(k))||pendingFriends.get(k)}catch{return pendingFriends.get(k)}}
+function markPending(nick,value){
+  const k=pendingKey(nick)
+  if(value)pendingFriends.set(k,value);else pendingFriends.delete(k)
+  try{if(value)localStorage.setItem(k,JSON.stringify(value));else localStorage.removeItem(k)}catch{}
+}
+function rememberFriend(v){
+  progress.friends[v.nick.toLowerCase()]={nick:v.nick,at:Math.floor(serverTime()),face:friendIcon(v)}
+  markPending(v.nick,null);saveProgress();syncCoins()
+  if($('#palList')&&mode==='info')renderFriends()
+}
+function sendNote(to,token){
+  const {d,db}=cloudAPI,nick=profile.identity.nick
+  return d.set(d.ref(db,'challenges/'+to.toLowerCase()+'/'+nick.toLowerCase()),{nick,token,at:d.serverTimestamp()})
+}
+function receiveFriendReply(v){
+  const pending=pendingFor(v.nick)
+  if(!pending||pending.nonce!==v.token.slice(6)||pending.at+friendLife<serverTime())return
+  if(friendKind(v)===2)rememberFriend(v);else markPending(v.nick,null)
+  cloudAPI.d.remove(v.ref).catch(()=>{})
+}
+function friendRequest(v){
+  const owner=profile
+  let busy=false
+  async function respond(yes){
+    if(busy||promptToken!==v.token||!identityActive(owner))return
+    busy=true
+    try{
+      if(yes){await sendNote(v.nick,friendCode(2,v.token.slice(6)));if(!identityActive(owner))return;rememberFriend(v)}
+      else await sendNote(v.nick,friendCode(3,v.token.slice(6))).catch(()=>{})
+      await cloudAPI.d.remove(v.ref)
+      if(identityActive(owner)&&promptToken===v.token)closePrompt()
+      if(yes&&identityActive(owner)&&mode==='menu')friendsMenu()
+    }catch{busy=false;if($('#requestError'))$('#requestError').textContent=words[223]}
   }
-  if(!profile.identity){friendIntent=true;readIdentity(profile,true);return}
-  friendIntent=false
-  if(incoming.some(v=>v.at+90000>serverTime()) && mode==='menu'){checkInbox();return}
-  dialog('info',(words[206]),(words[209]+" <b id=\"myNick\"></b><br>"+words[210]+"<input id=\"joinCode\" class=\"roomField\" maxlength=\"17\" placeholder=\"@"+words[23]+"\" aria-label=\""+words[254]+"\" autocomplete=\"off\"><span id=\"joinStatus\" role=\"status\"></span>"), [(words[211]),invite],[(words[208]),duoGuide],home)
-  const input=$('#joinCode'),me=profile.identity.nick
-  $('#myNick').textContent='@'+me
-  input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.stopPropagation();invite()}}
-  function invite(){
-    const nick=input.value.trim().replace(/^@/,'').normalize('NFC')
-    const note=$('#joinStatus')
-    if(!/^[а-яА-ЯёЁa-zA-Z0-9_]{2,16}$/.test(nick)){note.textContent=(words[212]);return}
-    if(nick.toLowerCase()===me.toLowerCase()){note.textContent=(words[213]);return}
-    connectRoom('',nick)
+  dialog('info','🤝 '+social[3],'<b dir="auto" id="inviteSender"></b><br><small id="requestError" role="status"></small>',[words[204],()=>respond(true)],[words[205],()=>respond(false)])
+  $('#inviteSender').textContent=friendIcon(v)+' @'+v.nick
+  promptTimer=setTimeout(closePrompt,Math.max(0,v.at+friendLife-serverTime()))
+}
+function signedFor(destination){
+  if(!profile?.google||!cloudUser){
+    dialog('info',destination==='list'?words[206]:social[0],signInMessages[localeCode],[words[19],()=>{friendIntent=destination;googleMenu()}],home)
+    return false
+  }
+  if(!profile.identity){friendIntent=destination;readIdentity(profile,true);return false}
+  friendIntent=false;return true
+}
+function friendsMenu(){
+  if(!signedFor('list'))return
+  dialog('info','🤝 '+social[1],'<span id="palList"></span>',[social[0],onlineMenu],home)
+  renderFriends();checkInbox()
+}
+function renderFriends(){
+  const list=$('#palList');if(!list)return
+  list.replaceChildren()
+  const entries=Object.values(progress.friends).sort((a,b)=>a.nick.localeCompare(b.nick,localeCode))
+  if(!entries.length){list.textContent=social[1]+' · 0';return}
+  for(const f of entries){
+    const b=document.createElement('button');b.type='button';b.dir='auto';b.textContent=f.face+' @'+f.nick+'  ›'
+    b.onclick=()=>palProfile(f.nick,friendsMenu);list.append(b)
   }
 }
+function palProfile(nick,back){
+  if(!profile?.identity||!gameNick(nick))return
+  const owner=profile,friend=progress.friends[nick.toLowerCase()]
+  const wait=pendingFor(nick),sent=wait&&wait.at+friendLife>serverTime()
+  const invite=[words[211],()=>{if(identityActive(owner))connectRoom('',nick)}]
+  const actions=friend?[invite]:sent?[[social[2],request]]:[[social[2],request],invite]
+  dialog('info',(friend?.face||'👤')+' @'+nick,'<span id="palStatus" role="status"></span>',...actions,[words[42],back],home)
+  const note=$('#palStatus'),add=$('#actions button')
+  if(friend)note.textContent=social[7]+' '+new Date(friend.at).toLocaleDateString(localeCode)
+  else if(sent){note.textContent='✓ '+social[4];add.disabled=true}
+  async function request(){
+    if(!identityActive(owner)||add.disabled)return
+    if(add.nextElementSibling)add.nextElementSibling.disabled=true
+    const nonce=tokenHex().slice(6);add.disabled=true;note.textContent=words[214]
+    markPending(nick,{nonce,at:serverTime()})
+    try{await sendNote(nick,friendCode(1,nonce));note.textContent='✓ '+social[4];if(note.isConnected&&mode==='info'&&$('#palStatus')===note)palProfile(nick,back)}
+    catch{if(identityActive(owner))markPending(nick,null);note.textContent=words[223];add.disabled=false;if(add.nextElementSibling)add.nextElementSibling.disabled=false}
+  }
+}
+function onlineMenu(){
+  if(!signedFor('search'))return
+  const owner=profile,me=owner.identity.nick
+  dialog('info',social[0],'<b id="myNick" dir="auto"></b><input id="joinCode" dir="auto" class="roomField" maxlength="17" autocomplete="off"><span id="joinStatus" role="status"></span>',[words[249],search],[words[208],duoGuide],home)
+  const input=$('#joinCode'),note=$('#joinStatus'),button=$('#actions button')
+  $('#myNick').textContent='@'+me;input.placeholder='@'+words[23];input.setAttribute('aria-label',words[23]);input.focus()
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.repeat&&!e.isComposing){e.stopPropagation();search()}}
+  async function search(){
+    const nick=input.value.trim().replace(/^@/,'').normalize('NFC'),id=nick.toLowerCase()
+    if(button.disabled||!identityActive(owner))return
+    if(!gameNick(nick)){note.textContent=words[212];return}
+    if(id===me.toLowerCase()){note.textContent=words[213];return}
+    if(progress.friends[id])return palProfile(progress.friends[id].nick,onlineMenu)
+    const {d,db}=cloudAPI;button.disabled=true;note.textContent='…'
+    try{
+      const handle=await d.get(d.ref(db,'handles/'+id))
+      if(!handle.exists()){note.textContent=social[5];return}
+    }catch(error){
+      // Some projects permit addressed invitations but keep handle lookups private.
+      if(!/permission[ _-]?denied/i.test(String(error))){note.textContent=words[65];return}
+    }finally{button.disabled=false}
+    if(identityActive(owner)&&input.isConnected&&mode==='info'&&$('#joinCode')===input)palProfile(nick,onlineMenu)
+  }
+  checkInbox()
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function clearChallenge(r){
   r.stopReply?.();r.stopReply=null
   if(r.sent){r.sent=false;cloudAPI.d.remove(r.challenge).catch(()=>{})}
@@ -2167,7 +2333,7 @@ async function connectRoom(code,other) {
   try {
     await loadNetwork()
     if(room!==r)return
-    r.number=code || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+    r.number=code || 'a'+tokenHex().slice(1)
     r.id='coins-pair-'+r.number
     const peer=r.peer=r.host ? new window.Peer(r.id,{secure:true,debug:0}) : new window.Peer({secure:true,debug:0})
     peer.on('error',()=>{if(!r.link?.open)failRoom(r,unavailable)})
@@ -2304,7 +2470,7 @@ function networkFrame(now,delta) {
   if(room.host)syncRoom()
   else sendRoom({type:'move',dir:localDir(),x:targets[1]})
 }
-$('#friends').onclick=onlineMenu
+
 window.onpagehide=leaveRoom
 const fullscreenBtn = document.createElement("button");
 
@@ -2416,6 +2582,32 @@ html:not(:lang(ru)) #menu .modes button.play{white-space:normal;line-height:1.16
 @media(max-height:530px) and (orientation:landscape){#modal #facePreview{width:48px;height:48px;font-size:32px}#faceGrid{max-width:235px;gap:4px}#modal #faceGrid button{font-size:23px}}
 `
 renderAccount()
+
+const bank=document.createElement('span');bank.id='coinBank';bank.dir='ltr'
+$('#menu').append(bank);showBalance()
+const networkButton=document.createElement('button')
+networkButton.className='play';networkButton.id='networkPlay';networkButton.textContent=social[0]
+networkButton.onclick=onlineMenu;$('#friends').before(networkButton)
+$('#friends').onclick=friendsMenu
+accountStyle.textContent+=`
+#coinBank{position:absolute;top:calc(2.7cqw + max(44px,5.5cqw));left:2cqw;padding:.34em .8em;border:2px solid #ffe377;border-radius:2em;box-shadow:0 3px #053164;background:linear-gradient(#175495,#092957);color:#fff280;font:bold clamp(14px,1.8cqw,26px) Arial;text-shadow:0 2px #6c3906;white-space:nowrap}
+#menu #networkPlay{background:linear-gradient(#79d9ff,#1670e7);color:white;border-color:#fff6bc;box-shadow:0 .5cqw #0b4192,0 .8cqw #17225855;text-shadow:0 .1em #144288}
+#modal #palList{display:grid;gap:10px;max-height:40dvh;overflow:auto;padding:6px}
+#modal #palList button{margin:0;font-size:clamp(16px,2cqw,24px);padding:.55em 1em;overflow-wrap:anywhere}
+#modal article:has(#palStatus) #actions,#modal article:has(#palList) #actions,#modal article:has(#joinCode) #actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#modal article:is(:has(#palStatus),:has(#palList),:has(#joinCode)) #actions button{margin:0;font-size:clamp(15px,2cqw,24px);padding:.6em .9em}
+@media (orientation:landscape),(min-width:1101px){
+ html body #menu .modes:has(#networkPlay){max-width:96%;align-items:stretch;justify-content:center;gap:.84cqw;flex-wrap:nowrap}
+ html body #menu .modes:has(#networkPlay) button.play{white-space:normal;font-size:1.85cqw;line-height:1.08;padding:1.25cqw 1.28cqw;min-width:0;overflow-wrap:anywhere}
+}
+@media(orientation:portrait) and (max-width:1100px){
+ #coinBank{top:calc(4vw + max(44px,11vw));left:3vw;font-size:clamp(13px,3.6vw,21px)}
+ html body #menu .modes:has(#networkPlay){display:grid;grid-template-columns:1fr 1fr;gap:1.55dvh 2vw;width:90%;align-items:stretch}
+ html body #menu .modes:has(#networkPlay) button.play{min-width:0;white-space:normal;font-size:min(4.3vw,3dvh);line-height:1.08;padding:1.35dvh .9vw;overflow-wrap:anywhere}
+ #menu .modes #versusAI{grid-column:1/-1;justify-self:center;width:80%}
+}
+`
+
 function setGameLanguage(code){
   if(code===localeCode)return returnToMenu()
   try{localStorage.setItem('coinsLanguage',code)}catch{ $('#languageError').textContent='Allow site storage to save the language.';return }
