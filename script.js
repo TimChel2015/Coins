@@ -763,33 +763,146 @@ function basketPortrait(i,color){
   }
   c.restore()
 }
-async function cropPortrait(file){
+const cropHint={
+  "ru": "Перетащите фото и выберите масштаб",
+  "uz": "Suratni suring va o‘lchamini sozlang",
+  "en": "Drag the photo and adjust the zoom",
+  "uk": "Перетягніть фото й налаштуйте масштаб",
+  "he": "גררו את התמונה והתאימו את הגודל",
+  "ar": "اسحب الصورة واضبط التكبير",
+  "fr": "Déplacez la photo et ajustez le zoom",
+  "de": "Foto verschieben und Zoom anpassen",
+  "es": "Arrastra la foto y ajusta el zoom",
+  "it": "Sposta la foto e regola lo zoom",
+  "pt": "Arraste a foto e ajuste o zoom",
+  "tr": "Fotoğrafı sürükleyip yakınlaştırmayı ayarla",
+  "zh": "拖动照片并调整缩放比例",
+  "ja": "写真をドラッグして倍率を調整",
+  "ko": "사진을 드래그하고 확대 비율을 조절하세요",
+  "hi": "फ़ोटो खिसकाएँ और ज़ूम बदलें",
+  "kk": "Фотоны жылжытып, масштабын реттеңіз",
+  "ky": "Сүрөттү жылдырып, өлчөмүн тууралаңыз",
+  "tg": "Аксро ҳаракат диҳед ва андозаашро танзим кунед",
+  "az": "Şəkli sürüşdürün və ölçüsünü tənzimləyin",
+  "hy": "Տեղաշարժեք նկարը և կարգավորեք չափը",
+  "ka": "გადაადგილეთ ფოტო და შეცვალეთ მასშტაბი",
+  "be": "Перацягніце фота і наладзьце маштаб",
+  "pl": "Przesuń zdjęcie i dostosuj powiększenie",
+  "nl": "Versleep de foto en pas de zoom aan",
+  "sv": "Dra bilden och justera zoomen",
+  "no": "Dra bildet og juster zoomnivået",
+  "fi": "Siirrä kuvaa ja säädä zoomausta",
+  "da": "Træk billedet, og juster zoomniveauet",
+  "el": "Σύρετε τη φωτογραφία και ρυθμίστε το ζουμ",
+  "cs": "Posuňte fotku a upravte přiblížení",
+  "sk": "Posuňte fotku a upravte priblíženie",
+  "hu": "Húzd a képet a helyére és állítsd be a nagyítást",
+  "ro": "Trage fotografia și ajustează mărirea",
+  "bg": "Преместете снимката и настройте мащаба",
+  "sr": "Померите слику и подесите увећање",
+  "hr": "Pomaknite sliku i prilagodite zumiranje",
+  "lt": "Vilkite nuotrauką ir keiskite mastelį",
+  "lv": "Velciet fotoattēlu un pielāgojiet mērogu",
+  "et": "Lohista fotot ja kohanda suurendust",
+  "th": "ลากรูปภาพและปรับการซูม",
+  "vi": "Kéo ảnh và điều chỉnh độ phóng đại",
+  "id": "Geser foto dan atur zoom",
+  "ms": "Seret foto dan laraskan zum",
+  "fa": "عکس را جابه‌جا کنید و اندازه را تنظیم کنید",
+  "ur": "تصویر کو کھسکائیں اور زوم تبدیل کریں",
+  "bn": "ছবি সরান ও জুম ঠিক করুন",
+  "sw": "Sogeza picha na ubadilishe ukubwa",
+  "mn": "Зургаа зөөж, хэмжээг тохируулна уу",
+  "is": "Dragðu myndina og stilltu stækkunina"
+}[localeCode]
+async function readPortrait(file){
   if(!file||file.size>16*1024*1024||!/^image\/(jpeg|png|webp)$/i.test(file.type))throw Error()
   const url=URL.createObjectURL(file)
   try{
     const img=new Image();img.src=url;await img.decode()
-    const w=img.naturalWidth,h=img.naturalHeight,s=Math.min(w,h)
-    if(!s)throw Error()
-    const out=document.createElement('canvas');out.width=out.height=128
-    const ctx=out.getContext('2d');ctx.fillStyle='#153f75';ctx.fillRect(0,0,128,128)
-    ctx.drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,128,128)
-    const value=out.toDataURL('image/jpeg',.82)
+    if(!img.naturalWidth||!img.naturalHeight)throw Error()
+    return img
+  }finally{URL.revokeObjectURL(url)}
+}
+function portraitEditor(img,host){
+  host.innerHTML='<span id="cropHelp"></span><span id="cropStage"><canvas width="640" height="640" tabindex="0" aria-labelledby="cropHelp"></canvas><span id="cropBadge"><canvas width="128" height="128"></canvas></span></span><span id="cropBar" dir="ltr"><button type="button">−</button><input type="range" min="100" max="500" step="1" value="100" aria-labelledby="cropHelp"><button type="button">+</button><output>1×</output><button type="button">↺</button></span>'
+  host.querySelector('#cropHelp').textContent=cropHint
+  const [stage,thumb]=host.querySelectorAll('canvas'),slider=host.querySelector('input'),amount=host.querySelector('output')
+  const [minus,plus,reset]=host.querySelectorAll('button')
+  const w=img.naturalWidth,h=img.naturalHeight,base=Math.min(w,h),diameter=560
+  const ctx=stage.getContext('2d'),out=thumb.getContext('2d'),pointers=new Map()
+  let x=w/2,y=h/2,zoom=1
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v))
+  function draw(){
+    const size=base/zoom,r=size/2,scale=diameter/size
+    x=clamp(x,r,w-r);y=clamp(y,r,h-r)
+    ctx.fillStyle='#082044';ctx.fillRect(0,0,640,640)
+    ctx.drawImage(img,320-x*scale,320-y*scale,w*scale,h*scale)
+    ctx.beginPath();ctx.rect(0,0,640,640);ctx.moveTo(600,320);ctx.arc(320,320,280,0,2*Math.PI)
+    ctx.fillStyle='rgba(3,16,51,.67)';ctx.fill('evenodd')
+    ctx.beginPath();ctx.arc(320,320,282,0,2*Math.PI);ctx.strokeStyle='#ffe569';ctx.lineWidth=6;ctx.stroke()
+    ctx.save();ctx.beginPath();ctx.arc(320,320,280,0,2*Math.PI);ctx.clip()
+    ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;ctx.beginPath()
+    for(const n of [320-diameter/6,320+diameter/6]){ctx.moveTo(n,0);ctx.lineTo(n,640);ctx.moveTo(0,n);ctx.lineTo(640,n)}
+    ctx.stroke();ctx.restore()
+    out.fillStyle='#153f75';out.fillRect(0,0,128,128);out.imageSmoothingQuality='high'
+    out.drawImage(img,x-r,y-r,size,size,0,0,128,128)
+    slider.value=Math.round(zoom*100);amount.textContent=Number(zoom.toFixed(2)).toLocaleString(localeCode)+'×'
+    minus.disabled=zoom<=1;plus.disabled=zoom>=5
+  }
+  function move(target,before={x:0,y:0},after=before){
+    const next=clamp(target,1,5)
+    x+=(before.x/zoom-after.x/next)*base/diameter
+    y+=(before.y/zoom-after.y/next)*base/diameter
+    zoom=next;draw()
+  }
+  slider.oninput=()=>move(Number(slider.value)/100)
+  minus.onclick=()=>move(zoom-.25);plus.onclick=()=>move(zoom+.25)
+  reset.onclick=()=>{x=w/2;y=h/2;zoom=1;draw()}
+  function point(e){const b=stage.getBoundingClientRect();return {x:(e.clientX-b.left)*640/b.width-320,y:(e.clientY-b.top)*640/b.height-320}}
+  function gesture(){
+    const [a,b]=pointers.values()
+    if(!b)return {...a,d:1}
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
+  }
+  stage.onpointerdown=e=>{if(e.button!==0||pointers.size>=2)return;stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,point(e))}
+  stage.onpointermove=e=>{
+    if(!pointers.has(e.pointerId))return
+    const a=gesture();pointers.set(e.pointerId,point(e));const b=gesture()
+    move(zoom*b.d/a.d,a,b)
+  }
+  stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>pointers.delete(e.pointerId)
+  stage.addEventListener('wheel',e=>{e.preventDefault();move(zoom*Math.exp(-e.deltaY*(e.deltaMode ? .045 : .0015)),point(e))},{passive:false})
+  stage.onkeydown=e=>{
+    const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,-10],ArrowDown:[0,10]}[e.key]
+    if(!delta)return
+    e.preventDefault();e.stopPropagation();move(zoom,{x:0,y:0},{x:delta[0],y:delta[1]})
+  }
+  draw()
+  return ()=>{
+    const value=thumb.toDataURL('image/jpeg',.82)
     if(!validFace(value))throw Error()
     return value
-  }finally{URL.revokeObjectURL(url)}
+  }
 }
 function chooseAvatar(side=0,back=googleSettings){
   const key=faceKey(side)
-  let draft=myFace(side),version=0
+  let draft=myFace(side),version=0,exportCrop=null
   function save(){
     if(key!==faceKey(side))return back()
+    if(exportCrop){
+      try{draft=makeFace(exportCrop())}catch{note.textContent='⚠ JPG · PNG · WebP';return}
+    }
     const item=makeFace(draft.value,!!draft.image&&!side&&share.checked)
     try{localStorage.setItem(key,JSON.stringify({value:item.value,share:item.share}))}catch{note.textContent='⚠ '+words[97]}
     chosenFaces.add(key);faceCache.set(key,item)
     if(!side)renderAccount()
     back()
   }
-  dialog('info',avatarText[0],'<span id="facePreview"></span><span id="faceGrid"></span><input type="file" hidden accept="image/jpeg,image/png,image/webp" id="faceFile"><label id="shareFace" hidden><input type="checkbox"></label><small role="status" id="faceNote"></small>',[words[35],save],[avatarText[1],()=>file.click()],[words[42],back])
+  dialog('info',avatarText[0],'<span id="cropEditor"></span><span id="facePreview"></span><span id="faceGrid"></span><input type="file" hidden accept="image/jpeg,image/png,image/webp" id="faceFile"><label id="shareFace" hidden><input type="checkbox"></label><small role="status" id="faceNote"></small>',[words[35],save],[avatarText[1],()=>file.click()],[words[42],()=>{
+    if(!exportCrop)return back()
+    version++;exportCrop=null;$('#cropEditor').replaceChildren();share.checked=draft.share;refresh()
+  }])
   const preview=$('#facePreview'),grid=$('#faceGrid'),file=$('#faceFile'),note=$('#faceNote'),share=$('#shareFace input'),ok=$('#actions button')
   share.parentElement.append(' '+avatarText[2]);share.checked=draft.share
   function refresh(){
@@ -806,9 +919,11 @@ function chooseAvatar(side=0,back=googleSettings){
     const f=file.files[0];if(!f)return
     file.value='';const token=++version;ok.disabled=true
     try{
-      const value=await cropPortrait(f)
+      const img=await readPortrait(f)
       if(version!==token||!grid.isConnected)return
-      draft=makeFace(value);share.checked=false;refresh()
+      exportCrop=portraitEditor(img,$('#cropEditor'))
+      share.checked=false;share.parentElement.hidden=side===1;note.textContent='';ok.disabled=false
+      $('#cropStage').closest('article').scrollTop=0
     }catch{if(version===token){note.textContent='⚠ JPG · PNG · WebP ≤ 16 MB';ok.disabled=false}}
   }
   refresh()
@@ -2265,6 +2380,21 @@ html:not(:lang(ru)) #menu .modes button.play{white-space:normal;line-height:1.16
 @media(orientation:landscape){html:not(:lang(ru)) #menu .modes{max-width:94%;align-items:stretch}html:not(:lang(ru)) #menu .modes button.play{font-size:2cqw;padding:1.1cqw 1.35cqw}}
 @media(orientation:portrait){nav:has(#languageGlobe:not([hidden])) button{width:9vw;min-width:32px;height:9vw;font-size:4.5vw}#account.googleAvatar + #menuNick{max-width:32vw}}
 
+
+#modal #cropEditor:empty,#modal article:has(#cropStage) :is(#faceGrid,#facePreview){display:none}
+#cropHelp{display:block;font-size:clamp(14px,2vw,17px);margin-bottom:9px;color:#dafaff}
+#cropStage{display:block;position:relative;width:min(100%,320px,45dvh);aspect-ratio:1;margin:auto;border-radius:18px;box-shadow:0 0 0 2px #609ed8}
+#modal #cropStage canvas{width:100%;height:100%;border-radius:inherit;touch-action:none}
+#cropStage>canvas{cursor:grab}
+#cropStage>canvas:active{cursor:grabbing}
+#cropStage>canvas:focus-visible{outline:3px solid #fff}
+#cropBadge{position:absolute;right:3px;bottom:3px;width:20%;aspect-ratio:1;border:3px solid #ffdb50;background:#153f75;box-shadow:0 2px 6px #061732;border-radius:50%;pointer-events:none}
+#cropBar{display:flex;align-items:center;gap:7px;width:min(100%,350px);margin:13px auto 5px}
+#modal #cropBar button{display:grid;place-items:center;flex:none;margin:0;width:36px;height:36px;min-width:0;min-height:0;padding:0;font:bold 22px/1 Arial;border-radius:50%;border:2px solid #80cfff;box-shadow:0 2px #062658}
+#modal #cropBar button:disabled{opacity:.47;cursor:default}
+#modal #cropBar input{flex:1;min-width:0;margin:0;padding:0;accent-color:#ffcc24;cursor:pointer;touch-action:pan-y}
+#cropBar output{font:bold 15px Arial;color:#ffea81;width:3.3em;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-height:520px) and (orientation:landscape){#modal article:has(#cropStage){width:min(90vw,700px);padding:10px 14px}#modal #cropEditor:has(#cropStage){display:grid;grid-template-columns:42% 58%;align-items:center}#cropStage{grid-area:1/1/3/2;width:min(94%,43dvh)}#cropHelp{align-self:end}#cropBar{align-self:start;margin:3px auto}}
 #modal article:has(#faceGrid){width:min(92vw,480px);padding:16px 20px;border-radius:26px}
 #modal article:has(#faceGrid) h2{font-size:clamp(21px,3vw,32px);margin:0}
 #modal article:has(#faceGrid) p{margin:10px auto}
