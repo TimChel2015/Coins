@@ -606,12 +606,12 @@ function sprite(k) {
   if(k !== 2)at(-13, -14, 1, () => star(4, 7, 2, 'white'))
 }
 
-function basket(x, y, emblem = true) {
+function basket(x, y) {
   at(x, y, 1, () => {
     oval(0, 30, 59, 7, '#934b303d'); path('M-48 -16 L-38 22 Q0 35 38 22 L48 -16Z', grad(-16, 29, '#ffdd73', '#dd7620', '#9c4216'), '#743212', 4)
     for(let i = -3; i <= 3; i++)path('M' + i*12 + ' -13 l' + (-i*1.8) + ' 36', 'transparent', '#914210', 3)
     for(let j = 0; j < 3; j++)at(0, j*11-7, 1, () => path('M-41 0 Q0 11 41 0', 'transparent', '#ffba44', 5))
-    oval(0, -15, 51, 12, '#713010', '#813208', 6); oval(0, -15, 51, 12, '#58211b', '#ffbd3f', 5); if(emblem)at(0, 9, .55, () => sprite(0))
+    oval(0, -15, 51, 12, '#713010', '#813208', 6); oval(0, -15, 51, 12, '#58211b', '#ffbd3f', 5)
   })
 }
 
@@ -1185,7 +1185,65 @@ function returnToMenu() {
 }
 
 let home = [(words[82]), returnToMenu], again = [(words[83]), start]
-$('#records').onclick = () => dialog('info', (words[84]), table(), home)
+const recordsSignIn = {
+  "ru": "Чтобы посмотреть свои рекорды, войдите в аккаунт через Google.",
+  "en": "Sign in with Google to see your high scores.",
+  "uz": "Rekordlaringizni ko‘rish uchun Google orqali kiring.",
+  "uk": "Щоб переглянути свої рекорди, увійдіть через Google.",
+  "he": "כדי לראות את השיאים שלך, יש להיכנס דרך Google.",
+  "ar": "سجّل الدخول باستخدام Google لعرض أرقامك القياسية.",
+  "fr": "Connectez-vous avec Google pour voir vos meilleurs scores.",
+  "de": "Melde dich mit Google an, um deine Bestleistungen zu sehen.",
+  "es": "Inicia sesión con Google para ver tus récords.",
+  "it": "Accedi con Google per vedere i tuoi record.",
+  "pt": "Entre com o Google para ver seus recordes.",
+  "tr": "Rekorlarını görmek için Google ile oturum aç.",
+  "zh": "使用 Google 登录后即可查看你的最高分。",
+  "ja": "ハイスコアを見るには Google でログインしてください。",
+  "ko": "최고 기록을 보려면 Google로 로그인하세요.",
+  "hi": "अपने सर्वश्रेष्ठ स्कोर देखने के लिए Google से साइन इन करें।",
+  "kk": "Өз рекордтарыңызды көру үшін Google арқылы кіріңіз.",
+  "ky": "Рекорддоруңузду көрүү үчүн Google аркылуу кириңиз.",
+  "tg": "Барои дидани рекордҳои худ тавассути Google ворид шавед.",
+  "az": "Rekordlarınızı görmək üçün Google ilə daxil olun.",
+  "hy": "Ձեր ռեկորդները տեսնելու համար մուտք գործեք Google-ի միջոցով։",
+  "ka": "თქვენი რეკორდების სანახავად შედით Google-ით.",
+  "be": "Каб паглядзець свае рэкорды, увайдзіце праз Google.",
+  "pl": "Zaloguj się przez Google, aby zobaczyć swoje rekordy.",
+  "nl": "Log in met Google om je hoogste scores te bekijken.",
+  "sv": "Logga in med Google för att se dina rekord.",
+  "no": "Logg inn med Google for å se rekordene dine.",
+  "fi": "Kirjaudu Googlella nähdäksesi ennätyksesi.",
+  "da": "Log ind med Google for at se dine rekorder.",
+  "el": "Συνδεθείτε μέσω Google για να δείτε τα ρεκόρ σας.",
+  "cs": "Přihlaste se přes Google a zobrazte si své rekordy.",
+  "sk": "Ak chcete vidieť svoje rekordy, prihláste sa cez Google.",
+  "hu": "A rekordjaid megtekintéséhez jelentkezz be a Google-lal.",
+  "ro": "Conectează-te cu Google pentru a vedea recordurile tale.",
+  "bg": "Влезте с Google, за да видите рекордите си.",
+  "sr": "Пријавите се преко Google-а да бисте видели своје рекорде.",
+  "hr": "Prijavite se putem Googlea da biste vidjeli svoje rekorde.",
+  "lt": "Prisijunkite per „Google“, kad pamatytumėte savo rekordus.",
+  "lv": "Lai redzētu savus rekordus, pierakstieties ar Google.",
+  "et": "Oma rekordite vaatamiseks logi sisse Google’i kaudu.",
+  "th": "ลงชื่อเข้าใช้ด้วย Google เพื่อดูคะแนนสูงสุดของคุณ",
+  "vi": "Đăng nhập bằng Google để xem kỷ lục của bạn.",
+  "id": "Masuk dengan Google untuk melihat skor tertinggi Anda.",
+  "ms": "Log masuk dengan Google untuk melihat rekod anda.",
+  "fa": "برای دیدن رکوردهایتان با Google وارد شوید.",
+  "ur": "اپنے ریکارڈ دیکھنے کے لیے Google سے سائن ان کریں۔",
+  "bn": "নিজের সর্বোচ্চ স্কোর দেখতে Google দিয়ে সাইন ইন করুন।",
+  "sw": "Ingia kwa Google ili kuona alama zako bora.",
+  "mn": "Өөрийн дээд амжилтыг харахын тулд Google-ээр нэвтэрнэ үү.",
+  "is": "Skráðu þig inn með Google til að sjá metin þín."
+}
+$('#records').onclick = () => {
+  if (!cloudUser || !profile?.google || !identityActive(profile)) {
+    dialog('info', words[84], recordsSignIn[localeCode], [words[19], googleMenu], home)
+    return
+  }
+  dialog('info', words[84], table(), home)
+}
 
 function quantity(n, one, few, many) {
   const last = n % 10
@@ -1584,7 +1642,7 @@ function intro(t) {
   }
   c.restore()
   at(500, 516, 1.38, () => {
-    basket(0, 0, false)
+    basket(0, 0)
     c.save()
     c.clip(new Path2D('M-47 -50 H47 V-15 C47 -2 -47 -2 -47 -15 Z'))
     for(let [dx, dy, z, r] of [[-23, -20, .53, -.45], [22, -21, .54, .45], [0, -25, .61, .08], [-35, -12, .43, -.6], [34, -12, .45, .65], [-14, -12, .56, -.25], [12, -12, .54, .22]])
@@ -1650,7 +1708,7 @@ function drawScene(t,theme) {
     intro(t)
     c.restore()
     at(500,fieldHeight-135,1.8,()=>{
-      basket(0,0,false)
+      basket(0, 0)
       for(let i=-2;i<=2;i++)at(i*15,-27+Math.abs(i)*4,.54,()=>sprite(0),i*.25)
       path('M-50 -14 Q0 8 50 -14','transparent','#ffc341',5)
     })
