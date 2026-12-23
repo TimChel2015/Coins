@@ -708,8 +708,11 @@ const tokenHex=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.to
 const walletDevice=(()=>{try{const k='coinsDeviceV1';return localStorage[k]||(localStorage[k]=tokenHex())}catch{return tokenHex()}})()
 let progress={coins:{},friends:{}},roundPurse=null
 function mergeProgress(a,b){
-  const coins=Object.create(null),friends=Object.create(null)
+  const coins=Object.create(null),friends=Object.create(null),removed=Object.create(null)
   for(const doc of [a,b]){
+    for(const [id,at] of Object.entries(doc?.removed||{})){
+      if(gameNick(id)&&Number.isSafeInteger(at)&&at>0&&at<=8640000000000000)removed[id.toLowerCase()]=Math.max(removed[id.toLowerCase()]||0,at)
+    }
     for(const [id,n] of Object.entries(doc?.coins||{}))if(/^[a-f0-9]{32}$/.test(id)&&Number.isSafeInteger(n)&&n>=0)coins[id]=Math.max(coins[id]||0,n)
     for(const f of Object.values(doc?.friends||{})){
       if(!gameNick(f?.nick)||!Number.isSafeInteger(f.at)||f.at<1||f.at>8640000000000000)continue
@@ -717,7 +720,11 @@ function mergeProgress(a,b){
       if(!friends[k]||friends[k].at<f.at)friends[k]={nick:f.nick,at:f.at,face:faces.includes(f.face)?f.face:'👤'}
     }
   }
-  return {coins,friends}
+  for(const [id,at] of Object.entries(removed)){
+    if(friends[id] && friends[id].at>at)delete removed[id]
+    else delete friends[id]
+  }
+  return {coins,friends,removed}
 }
 function readProgress(){try{return JSON.parse(localStorage.getItem(recordKey('coinsProgressV1')))}catch{return null}}
 function showBalance(){
@@ -739,7 +746,7 @@ function bankRound(){
   progress.coins[walletDevice]=(progress.coins[walletDevice]||0)+score
   saveProgress();if(dual)syncCoins()
 }
-window.addEventListener('storage',e=>{if(e.key===recordKey('coinsProgressV1')){progress=mergeProgress(progress,readProgress());showBalance()}})
+window.addEventListener('storage',e=>{if(e.key===recordKey('coinsProgressV1')){progress=mergeProgress(progress,readProgress());showBalance();refreshPalList()}})
 
 const accountButton = $('#account')
 function recordKey(base) {
@@ -1271,7 +1278,7 @@ async function syncCoins(refresh=false){
     const merged=combineCoins(result.snapshot.val(),local)
     best=merged.best; ages=merged.ages; profile.name=profile.identity?.nick || merged.name
     progress=mergeProgress(progress,merged);saveProgress()
-    if($('#palList')&&mode==='info')renderFriends()
+    refreshPalList()
     renderAccount()
     storeRecords()
     cloudMessage((words[69]))
@@ -2110,6 +2117,8 @@ function listenForFriends(p){
       const v=child.val()
       if(!gameNick(v?.nick)||typeof v.token!=='string'||!Number.isFinite(v.at)||child.key!==v.nick.toLowerCase())return
       const kind=friendKind(v),entry={...v,ref:child.ref}
+      if(kind===4){receiveRemoval(entry);return}
+      if(kind && v.at<=(progress.removed?.[v.nick.toLowerCase()]||0))return
       if(v.at+(kind?friendLife:90000)<=serverTime())return
       if(kind===2||kind===3){receiveFriendReply(entry);return}
       incoming.push(entry)
@@ -2540,7 +2549,7 @@ async function answerInvite(v,yes){
 
 // Only game nicknames and preset icons cross the invitation channel.
 const friendLife=7*86400000
-const friendKind=v=>/^f31e[123][a-f0-9]{27}$/.test(v.token)?Number(v.token[4]):0
+const friendKind=v=>/^f31e[1234][a-f0-9]{27}$/.test(v.token)?Number(v.token[4]):0
 const friendIcon=v=>faces[parseInt(v.token[5],16)]||'👤'
 const friendCode=(type,nonce)=>'f31e'+type+Math.max(0,faces.indexOf(myFace().value)).toString(16)+nonce
 const pendingKey=nick=>recordKey('coinsFriendV1.'+nick.toLowerCase())
@@ -2552,7 +2561,9 @@ function markPending(nick,value){
   try{if(value)localStorage.setItem(k,JSON.stringify(value));else localStorage.removeItem(k)}catch{}
 }
 function rememberFriend(v){
-  progress.friends[v.nick.toLowerCase()]={nick:v.nick,at:Math.floor(serverTime()),face:friendIcon(v)}
+  const id=v.nick.toLowerCase()
+  if(v.at<=(progress.removed?.[id]||0))return
+  progress.friends[id]={nick:v.nick,at:Math.max(v.at,Math.floor(serverTime())),face:friendIcon(v)}
   markPending(v.nick,null);saveProgress();syncCoins()
   if($('#palList')&&mode==='info')renderFriends()
 }
@@ -2607,15 +2618,63 @@ function renderFriends(){
     b.onclick=()=>palProfile(f.nick,friendsMenu);list.append(b)
   }
 }
+
+const removeLabel={"ru":"Удалить из друзей","en":"Remove friend","uz":"Do‘stlardan olib tashlash","uk":"Видалити з друзів","he":"הסרה מהחברים","ar":"إزالة من الأصدقاء","fr":"Retirer des amis","de":"Aus Freundesliste entfernen","es":"Eliminar de amigos","it":"Rimuovi dagli amici","pt":"Remover dos amigos","tr":"Arkadaşlıktan çıkar","zh":"删除好友","ja":"フレンドから削除","ko":"친구 삭제","hi":"दोस्तों से हटाएँ","kk":"Достардан шығару","ky":"Достордон чыгаруу","tg":"Аз рӯйхати дӯстон хориҷ кардан","az":"Dostluqdan çıxar","hy":"Հեռացնել ընկերներից","ka":"მეგობრებიდან წაშლა","be":"Выдаліць з сяброў","pl":"Usuń ze znajomych","nl":"Vriend verwijderen","sv":"Ta bort vän","no":"Fjern venn","fi":"Poista kavereista","da":"Fjern ven","el":"Αφαίρεση φίλου","cs":"Odebrat z přátel","sk":"Odstrániť z priateľov","hu":"Törlés a barátok közül","ro":"Elimină din lista de prieteni","bg":"Премахни от приятели","sr":"Уклони из пријатеља","hr":"Ukloni iz prijatelja","lt":"Pašalinti iš draugų","lv":"Noņemt no draugiem","et":"Eemalda sõprade hulgast","th":"ลบเพื่อน","vi":"Hủy kết bạn","id":"Hapus teman","ms":"Alih keluar rakan","fa":"حذف از دوستان","ur":"دوستوں سے ہٹائیں","bn":"বন্ধুতালিকা থেকে সরান","sw":"Ondoa rafiki","mn":"Найзаас хасах","is":"Fjarlægja vin"}[localeCode]
+accountStyle.textContent+=`
+#modal #actions button.removePal{background:linear-gradient(#cd425a,#9c213e);color:white;border-color:#ffb7b1;box-shadow:0 3px #691a33;text-shadow:0 1px #691a33}
+#modal #actions button.removePal:disabled{opacity:.6}
+#palStatus bdi{display:block;color:#ffe789;font-size:1.12em;overflow-wrap:anywhere}
+`
+function refreshPalList(){
+  if(mode!=='info')return
+  if($('#palList'))renderFriends()
+  const id=$('#palStatus')?.dataset.friend
+  if(id&&!progress.friends[id]&&profile?.identity)friendsMenu()
+}
+function forgetPal(nick,at){
+  const id=nick.toLowerCase()
+  const update={removed:{[id]:at}}
+  progress=mergeProgress(progress,update)
+  if((pendingFor(nick)?.at||0)<=at)markPending(nick,null)
+  incoming=incoming.filter(v=>!(friendKind(v)===1&&v.nick.toLowerCase()===id&&v.at<=at))
+  saveProgress();refreshPalList();syncCoins()
+}
+function receiveRemoval(v){
+  const id=v.nick.toLowerCase()
+  if(v.at>(progress.removed?.[id]||0))forgetPal(v.nick,v.at)
+  cloudAPI.d.remove(v.ref).catch(()=>{})
+}
+function confirmRemoval(owner,friend,back){
+  const id=friend.nick.toLowerCase()
+  if(!identityActive(owner)||progress.friends[id]?.at!==friend.at)return friendsMenu()
+  const cancel=()=>{if(identityActive(owner))palProfile(friend.nick,back)}
+  const suffix=({ar:'؟',fa:'؟',ur:'؟',el:';',zh:'？',ja:'？',fr:' ?',hy:'։'})[localeCode]||'?'
+  const title=(localeCode==='es'?'¿':'')+removeLabel+suffix
+  dialog('info',title,'<span id="palStatus"><bdi></bdi></span>',[words[215],cancel],[removeLabel,confirm])
+  const status=$('#palStatus');status.dataset.friend=id
+  status.firstElementChild.textContent=friend.face+' @'+friend.nick
+  const button=$('#actions button:last-child');button.classList.add('removePal')
+  function confirm(){
+    if(button.disabled||!identityActive(owner)||progress.friends[id]?.at!==friend.at)return
+    button.disabled=true
+    const at=Math.max(friend.at,Math.floor(serverTime()))
+    sendNote(friend.nick,'f31e40'+tokenHex().slice(6)).catch(()=>cloudMessage(words[70]))
+    forgetPal(friend.nick,at)
+  }
+}
 function palProfile(nick,back){
   if(!profile?.identity||!gameNick(nick))return
   const owner=profile,friend=progress.friends[nick.toLowerCase()]
   const wait=pendingFor(nick),sent=wait&&wait.at+friendLife>serverTime()
   const invite=[words[211],()=>{if(identityActive(owner))connectRoom('',nick)}]
-  const actions=friend?[invite]:sent?[[social[2],request]]:[[social[2],request],invite]
+  const actions=friend?[invite,[removeLabel,()=>confirmRemoval(owner,friend,back)]]:sent?[[social[2],request]]:[[social[2],request],invite]
   dialog('info',(friend?.face||'👤')+' @'+nick,'<span id="palStatus" role="status"></span>',...actions,[words[42],back],home)
   const note=$('#palStatus'),add=$('#actions button')
-  if(friend)note.textContent=social[7]+' '+new Date(friend.at).toLocaleDateString(localeCode)
+  if(friend){
+    note.dataset.friend=nick.toLowerCase()
+    note.textContent=social[7]+' '+new Date(friend.at).toLocaleDateString(localeCode)
+    $('#actions').children[1].classList.add('removePal')
+  }
   else if(sent){note.textContent='✓ '+social[4];add.disabled=true}
   async function request(){
     if(!identityActive(owner)||add.disabled)return
