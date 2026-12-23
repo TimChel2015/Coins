@@ -715,13 +715,126 @@ accountStyle.textContent = `
   #googleDetails small {color:#ffea87;margin-top:.4em}
 `
 document.head.append(accountStyle)
+
+const avatarText={"ru":["Изменить аватарку","Выбрать фото","Показывать фото сопернику"],"uz":["Avatarni almashtirish","Rasm tanlash","Rasmni raqibga ko‘rsatish"],"en":["Change avatar","Choose photo","Show photo to opponent"],"uk":["Змінити аватар","Вибрати фото","Показувати фото супернику"],"he":["שינוי תמונת פרופיל","בחירת תמונה","הצגת התמונה ליריב"],"ar":["تغيير الصورة الرمزية","اختر صورة","إظهار الصورة للخصم"],"fr":["Changer d’avatar","Choisir une photo","Montrer la photo à l’adversaire"],"de":["Avatar ändern","Foto auswählen","Foto dem Gegner zeigen"],"es":["Cambiar avatar","Elegir foto","Mostrar foto al rival"],"it":["Cambia avatar","Scegli foto","Mostra la foto all’avversario"],"pt":["Mudar avatar","Escolher foto","Mostrar foto ao adversário"],"tr":["Avatarı değiştir","Fotoğraf seç","Fotoğrafı rakibe göster"],"zh":["更换头像","选择照片","向对手显示照片"],"ja":["アバターを変更","写真を選ぶ","対戦相手に写真を表示"],"ko":["아바타 변경","사진 선택","상대에게 사진 공개"],"hi":["अवतार बदलें","फ़ोटो चुनें","प्रतिद्वंद्वी को फ़ोटो दिखाएँ"],"kk":["Аватарды өзгерту","Фото таңдау","Фотоны қарсыласқа көрсету"],"ky":["Аватарды өзгөртүү","Сүрөт тандоо","Сүрөттү атаандашка көрсөтүү"],"tg":["Иваз кардани аватар","Интихоби акс","Аксро ба рақиб нишон диҳед"],"az":["Avatarı dəyiş","Şəkil seç","Şəkli rəqibə göstər"],"hy":["Փոխել ավատարը","Ընտրել լուսանկար","Ցույց տալ լուսանկարը մրցակցին"],"ka":["ავატარის შეცვლა","ფოტოს არჩევა","ფოტოს ჩვენება მეტოქისთვის"],"be":["Змяніць аватар","Выбраць фота","Паказваць фота саперніку"],"pl":["Zmień awatar","Wybierz zdjęcie","Pokaż zdjęcie przeciwnikowi"],"nl":["Avatar wijzigen","Foto kiezen","Foto tonen aan tegenstander"],"sv":["Byt avatar","Välj foto","Visa fotot för motståndaren"],"no":["Bytt avatar","Velg bilde","Vis bildet til motstanderen"],"fi":["Vaihda hahmokuva","Valitse kuva","Näytä kuva vastustajalle"],"da":["Skift avatar","Vælg billede","Vis billedet til modstanderen"],"el":["Αλλαγή avatar","Επιλογή φωτογραφίας","Εμφάνιση φωτογραφίας στον αντίπαλο"],"cs":["Změnit avatar","Vybrat fotku","Ukázat fotku soupeři"],"sk":["Zmeniť avatar","Vybrať fotku","Ukázať fotku súperovi"],"hu":["Avatar módosítása","Fénykép kiválasztása","Fotó megjelenítése az ellenfélnek"],"ro":["Schimbă avatarul","Alege fotografia","Arată fotografia adversarului"],"bg":["Смяна на аватара","Избор на снимка","Показвай снимката на противника"],"sr":["Промени аватар","Изабери слику","Прикажи слику противнику"],"hr":["Promijeni avatar","Odaberi sliku","Pokaži sliku protivniku"],"lt":["Keisti avatarą","Pasirinkti nuotrauką","Rodyti nuotrauką varžovui"],"lv":["Mainīt avatāru","Izvēlēties foto","Rādīt foto pretiniekam"],"et":["Muuda avatari","Vali foto","Näita fotot vastasele"],"th":["เปลี่ยนอวาตาร์","เลือกรูปภาพ","แสดงรูปให้คู่แข่งเห็น"],"vi":["Đổi ảnh đại diện","Chọn ảnh","Hiển thị ảnh cho đối thủ"],"id":["Ganti avatar","Pilih foto","Tampilkan foto ke lawan"],"ms":["Tukar avatar","Pilih foto","Tunjukkan foto kepada lawan"],"fa":["تغییر آواتار","انتخاب عکس","نمایش عکس به حریف"],"ur":["اوتار بدلیں","تصویر منتخب کریں","حریف کو تصویر دکھائیں"],"bn":["অবতার বদলান","ছবি বাছুন","প্রতিপক্ষকে ছবি দেখান"],"sw":["Badili avatari","Chagua picha","Onyesha picha kwa mpinzani"],"mn":["Аватар солих","Зураг сонгох","Өрсөлдөгчид зургаа харуулах"],"is":["Breyta avatari","Velja mynd","Sýna mótherja myndina"]}[localeCode]
+const faces=['🦊','🐼','🐯','🐸','🐱','🐶','🐲','🦉','🦄','🐬','🦁','👑','💎','🚀','🤖']
+const faceCache=new Map(), chosenFaces=new Set()
+function faceKey(side){return 'coinsAvatar.v1.'+(side?'second':profile?.id||'guest')}
+function validFace(v){return faces.includes(v)||(typeof v==='string'&&v.length<24000&&/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+=*$/.test(v))}
+function makeFace(value,share=false){
+  const face={value,share}
+  if(!faces.includes(value)){
+    face.image=new Image()
+    face.image.src=value
+  }
+  return face
+}
+function myFace(side=0){
+  const key=faceKey(side)
+  if(!faceCache.has(key)){
+    let obj
+    try{obj=JSON.parse(localStorage.getItem(key))}catch{}
+    faceCache.set(key,validFace(obj?.value)?makeFace(obj.value,obj.share===true):makeFace(faces[side]))
+  }
+  return faceCache.get(key)
+}
+function publicFace(){
+  const f=myFace()
+  return faces.includes(f.value)||f.share?f.value:faces[0]
+}
+function setPortrait(el,f){
+  el.replaceChildren()
+  if(f.image){const img=f.image.cloneNode();img.alt='';el.append(img)}else el.textContent=f.value
+}
+const botFace=makeFace('🤖'), guestFace=makeFace('🐼')
+function basketPortrait(i,color){
+  const face=room ? (i===Number(!room.host)?myFace():room.peerFace||guestFace) : i&&botLevel?botFace:myFace(i)
+  c.save()
+  c.translate(0,10)
+  oval(0,1,18,18,'#713010')
+  oval(0,0,17,17,dual?color:'#ffbc25','#fff4b3',1.6)
+  oval(0,0,14,14,'#10386a')
+  c.beginPath();c.arc(0,0,14,0,Math.PI*2);c.clip()
+  if(face.image?.naturalWidth)c.drawImage(face.image,-14,-14,28,28)
+  else {
+    c.font='21px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle='white'
+    c.fillText(face.image?'👤':face.value,0,1)
+  }
+  c.restore()
+}
+async function cropPortrait(file){
+  if(!file||file.size>16*1024*1024||!/^image\/(jpeg|png|webp)$/i.test(file.type))throw Error()
+  const url=URL.createObjectURL(file)
+  try{
+    const img=new Image();img.src=url;await img.decode()
+    const w=img.naturalWidth,h=img.naturalHeight,s=Math.min(w,h)
+    if(!s)throw Error()
+    const out=document.createElement('canvas');out.width=out.height=128
+    const ctx=out.getContext('2d');ctx.fillStyle='#153f75';ctx.fillRect(0,0,128,128)
+    ctx.drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,128,128)
+    const value=out.toDataURL('image/jpeg',.82)
+    if(!validFace(value))throw Error()
+    return value
+  }finally{URL.revokeObjectURL(url)}
+}
+function chooseAvatar(side=0,back=googleSettings){
+  const key=faceKey(side)
+  let draft=myFace(side),version=0
+  function save(){
+    if(key!==faceKey(side))return back()
+    const item=makeFace(draft.value,!!draft.image&&!side&&share.checked)
+    try{localStorage.setItem(key,JSON.stringify({value:item.value,share:item.share}))}catch{note.textContent='⚠ '+words[97]}
+    chosenFaces.add(key);faceCache.set(key,item)
+    if(!side)renderAccount()
+    back()
+  }
+  dialog('info',avatarText[0],'<span id="facePreview"></span><span id="faceGrid"></span><input type="file" hidden accept="image/jpeg,image/png,image/webp" id="faceFile"><label id="shareFace" hidden><input type="checkbox"></label><small role="status" id="faceNote"></small>',[words[35],save],[avatarText[1],()=>file.click()],[words[42],back])
+  const preview=$('#facePreview'),grid=$('#faceGrid'),file=$('#faceFile'),note=$('#faceNote'),share=$('#shareFace input'),ok=$('#actions button')
+  share.parentElement.append(' '+avatarText[2]);share.checked=draft.share
+  function refresh(){
+    setPortrait(preview,draft)
+    share.parentElement.hidden=side===1||!draft.image
+    for(const b of grid.children)b.setAttribute('aria-pressed',String(b.textContent===draft.value))
+    note.textContent='';ok.disabled=false
+  }
+  for(const icon of faces){
+    const b=document.createElement('button');b.type='button';b.textContent=icon
+    b.onclick=()=>{version++;draft=makeFace(icon);share.checked=false;refresh()};grid.append(b)
+  }
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f)return
+    file.value='';const token=++version;ok.disabled=true
+    try{
+      const value=await cropPortrait(f)
+      if(version!==token||!grid.isConnected)return
+      draft=makeFace(value);share.checked=false;refresh()
+    }catch{if(version===token){note.textContent='⚠ JPG · PNG · WebP ≤ 16 MB';ok.disabled=false}}
+  }
+  refresh()
+}
+function addFaceChoices(){
+  const row=document.createElement('span');row.id='facePlayers'
+  for(const i of [0,1]){
+    const b=document.createElement('button');b.type='button';b.title=avatarText[0]+' · '+words[154+i];b.setAttribute('aria-label',b.title)
+    setPortrait(b,myFace(i))
+    b.onclick=()=>{
+      const drafts=[$('#nick1').value,$('#nick2').value]
+      chooseAvatar(i,()=>{askNames();$('#nick1').value=drafts[0];$('#nick2').value=drafts[1]})
+    };row.append(b)
+  }
+  $('.names').after(row)
+}
 function renderAccount(){
   const google=profile?.google && cloudUser && profile.id==='google-'+cloudUser.uid
-  accountButton.classList.toggle('googleAvatar',!!google)
+  const selected=chosenFaces.has(faceKey(0)) || (()=>{try{return !!localStorage.getItem(faceKey(0))}catch{return false}})()
+  accountButton.classList.toggle('googleAvatar',!!google||selected)
+  accountButton.classList.toggle('faceChosen',selected)
   const label=google?(words[15]):(words[16])
   accountButton.setAttribute('aria-label',label)
   accountButton.title=label
   accountLabel.textContent=profile?.name || (words[16])
+  if(selected){setPortrait(accountLabel,myFace());return}
   if(!google)return
   accountLabel.textContent=Array.from(cloudUser.displayName?.trim() || cloudUser.email || profile.name || 'G')[0].toUpperCase()
   if(!cloudUser.photoURL)return
@@ -1132,10 +1245,12 @@ function dialog(m, h, p, ...buttons) {
   $('h2').textContent = h;
   $('p').innerHTML = p;
   $('#actions').replaceChildren();
-  if(h===words[17] && !p.includes('identityLoading'))buttons.unshift(['🌐 '+words[247],chooseLanguage])
+  const settingsPanel=h===words[17] && (p.includes('googleDetails')||p===words[18])
+  if(settingsPanel)buttons.unshift(['🌐 '+words[247],chooseLanguage],['🖼️ '+avatarText[0],()=>chooseAvatar()])
   buttons.forEach(([name, fn], i) => {
     let b = document.createElement('button'); b.textContent = name; b.onclick = fn; if(!i || fn === setMinutes)b.className = 'play'; $('#actions').append(b)
   })
+  if(settingsPanel)$('#actions').children[1].id='avatarSettings'
 }
 function uniqueRecords(rows) {
   const first = new Map()
@@ -1497,6 +1612,7 @@ function askNames() {
     $('#color'+i).oninput = e => setColor(i,e.target.value)
   }
   $('#actions').children[1].id = 'skip'
+  addFaceChoices()
   if(profile?.identity)$('#nick1').value=profile.identity.nick
   if (!window.matchMedia?.('(any-pointer: coarse)').matches) $('#nick1').focus()
 }
@@ -1734,10 +1850,10 @@ function drawScene(t,theme) {
     const size = magnify
     at(pos,bottom,size,()=>{
       loadedBasket(0,i)
-      if(dual){
-        oval(0,7,17,15,color,'white',2)
-        label(String(i+1),0,14,20,inkFor(color),color,1)
-      }
+      basketPortrait(i,color)
+
+
+
     })
     if(dual && !tall)label(botLevel?(i?names[1]:'A D  •  ← →'):room?names[i]:i?'2  •  ← →':'1  •  A D',pos,fieldHeight-8,18,inkFor(color),color,6)
   })
@@ -1976,7 +2092,7 @@ function bindLink(r,link) {
     },3000)
     r.phase='ready'
     clearChallenge(r)
-    if(!r.host)sendRoom({type:'accepted'})
+    if(!r.host)sendRoom({type:'accepted',avatar:publicFace()})
   })
   link.on('data',data=>{
     if(room!==r || !data || typeof data.type!=='string')return
@@ -2000,7 +2116,7 @@ function onlineStart(r) {
 function hostStart() {
   if(!room?.host)return
   onlineStart(room)
-  sendRoom({type:'start'})
+  sendRoom({type:'start',avatar:publicFace()})
   syncRoom()
 }
 function syncRoom(end=false) {
@@ -2033,6 +2149,7 @@ function requestRematch() {
   $('#actions').firstElementChild.disabled=true
 }
 function receiveRoom(r,m) {
+  if(r.phase==='ready' && m.type===(r.host?'accepted':'start') && validFace(m.avatar))r.peerFace=makeFace(m.avatar)
   if(m.type==='accepted' && r.host && r.phase==='ready')return hostStart()
   if(m.type==='start'&&!r.host&&(r.phase==='ready'||(r.phase==='done'&&r.ready)))return onlineStart(r)
   if(m.type==='again'&&r.phase==='done'){
@@ -2147,7 +2264,28 @@ accountStyle.textContent+=`
 html:not(:lang(ru)) #menu .modes button.play{white-space:normal;line-height:1.16}
 @media(orientation:landscape){html:not(:lang(ru)) #menu .modes{max-width:94%;align-items:stretch}html:not(:lang(ru)) #menu .modes button.play{font-size:2cqw;padding:1.1cqw 1.35cqw}}
 @media(orientation:portrait){nav:has(#languageGlobe:not([hidden])) button{width:9vw;min-width:32px;height:9vw;font-size:4.5vw}#account.googleAvatar + #menuNick{max-width:32vw}}
+
+#modal article:has(#faceGrid){width:min(92vw,480px);padding:16px 20px;border-radius:26px}
+#modal article:has(#faceGrid) h2{font-size:clamp(21px,3vw,32px);margin:0}
+#modal article:has(#faceGrid) p{margin:10px auto}
+#modal #facePreview,#modal #facePlayers button,#modal #faceGrid button{display:grid;place-items:center;box-sizing:border-box;border-radius:50%;background:linear-gradient(#2264a0,#092b63);border:2px solid #78d6ff;padding:0;margin:0;aspect-ratio:1;overflow:hidden;line-height:1;text-shadow:none}
+#modal #facePreview{width:76px;height:76px;font-size:48px;margin:0 auto 12px;border:4px solid #ffdb53;box-shadow:0 3px 0 #d77b19}
+#facePreview img,#facePlayers img{width:100%;height:100%;object-fit:cover}
+#faceGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:326px;margin:auto}
+#modal #faceGrid button{width:100%;font-size:clamp(20px,6.5vw,32px);min-width:0}
+#modal #faceGrid button[aria-pressed=true],#modal #faceGrid button:hover{border-color:#fff89a;background:linear-gradient(#ffed78,#ff9606);box-shadow:0 2px 0 #aa4a0e}
+#modal article:is(:has(#faceGrid),:has(#avatarSettings)) #actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+#modal article:is(:has(#faceGrid),:has(#avatarSettings)) #actions button{margin:0;padding:10px 15px;font-size:clamp(14px,1.6vw,18px);line-height:1.15;white-space:normal}
+#facePlayers{display:flex;justify-content:space-around;margin:6px 0}
+#modal #facePlayers button{width:46px;height:46px;font-size:28px;border-color:#ffe57c}
+#modal #shareFace:not([hidden]){display:block;font-size:16px;margin:12px auto 0}
+#modal #shareFace input{width:18px;height:18px;padding:0;margin:0;vertical-align:middle;accent-color:#ffcc22}
+#modal #faceFile,#modal #shareFace[hidden]{display:none}
+#faceNote{display:block;color:#ffe77b;font-size:15px}
+#account.faceChosen span{background:#113975}
+@media(max-height:530px) and (orientation:landscape){#modal #facePreview{width:48px;height:48px;font-size:32px}#faceGrid{max-width:235px;gap:4px}#modal #faceGrid button{font-size:23px}}
 `
+renderAccount()
 function setGameLanguage(code){
   if(code===localeCode)return returnToMenu()
   try{localStorage.setItem('coinsLanguage',code)}catch{ $('#languageError').textContent='Allow site storage to save the language.';return }
