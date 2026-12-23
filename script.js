@@ -1200,7 +1200,7 @@ function prepareCoins(){
         if(room)leaveRoom()
         profile=null
         renderAccount()
-        if($('#palList') || $('#palStatus') || $('#inviteSender') || $('#waitingNick') || $('#joinCode') || $('#googleDetails') || $('#cloudStatus') || $('#identityField') || $('#identityLoading'))show('menu')
+        if($('#palList') || $('#palStatus') || $('#waitingNick') || $('#joinCode') || $('#googleDetails') || $('#cloudStatus') || $('#identityField') || $('#identityLoading'))show('menu')
         loadRecords()
       }
       if(!user || pendingGoogle || profile)return
@@ -1396,7 +1396,7 @@ function show(m) {
   keys = {
   };
   document.activeElement.blur()
-  if(m==='menu')queueMicrotask(checkInbox)
+  queueMicrotask(checkInbox)
 }
 
 function dialog(m, h, p, ...buttons) {
@@ -1409,7 +1409,7 @@ function dialog(m, h, p, ...buttons) {
   buttons.forEach(([name, fn], i) => {
     let b = document.createElement('button'); b.textContent = name; b.onclick = fn; if(!i || fn === setMinutes)b.className = 'play'; $('#actions').append(b)
   })
-  if(settingsPanel)$('#actions').children[1].id='avatarSettings'
+  if(settingsPanel){$('#actions').children[1].id='avatarSettings';inviteSettings()}
 }
 function uniqueRecords(rows) {
   const first = new Map()
@@ -2091,18 +2091,18 @@ accountStyle.textContent+=`
 #duoGuide{max-width:32em;display:block;text-align:left;line-height:1.35}
 #duoGuide b{color:#ffdf5f}
 @media (orientation:portrait) and (max-width:1100px){#menuNick{top:max(3vw,env(safe-area-inset-top));left:calc(3vw + 50px);max-width:38vw;height:44px}}`
-let stopInbox,stopClock,clockOffset=0,incoming=[],promptToken='',promptTimer,friendIntent=false
+let stopInbox,stopClock,clockOffset=0,incoming=[],friendIntent=false
 const serverTime=()=>Date.now()+clockOffset
 function clearInbox(){
   stopInbox?.();stopClock?.();stopInbox=stopClock=null
-  incoming=[];clearTimeout(promptTimer);promptToken='';nickBadge.replaceChildren()
+  incoming=[];seenInvites.clear();inviteErrors.clear();clearTimeout(inviteTimer);expandInbox(false);nickBadge.replaceChildren();checkInbox()
 }
 function listenForFriends(p){
   clearInbox()
   const nick=p.identity.nick
   const badge=document.createElement('b');badge.textContent='@'+nick;nickBadge.append(badge)
   const {d,db}=cloudAPI
-  stopClock=d.onValue(d.ref(db,'.info/serverTimeOffset'),s=>{clockOffset=Number(s.val())||0})
+  stopClock=d.onValue(d.ref(db,'.info/serverTimeOffset'),s=>{clockOffset=Number(s.val())||0;checkInbox()})
   stopInbox=d.onValue(d.ref(db,'challenges/'+nick.toLowerCase()),snapshot=>{
     if(!identityActive(p))return
     incoming=[]
@@ -2114,31 +2114,429 @@ function listenForFriends(p){
       if(kind===2||kind===3){receiveFriendReply(entry);return}
       incoming.push(entry)
     })
-    if(promptToken&&!incoming.some(v=>v.token===promptToken))closePrompt()
-    else checkInbox()
+    checkInbox()
+
   },()=>cloudMessage((words[199])))
 }
-function closePrompt(){
-  clearTimeout(promptTimer);promptToken=''
-  if(mode==='info' && $('#inviteSender'))show('menu')
+
+const inviteWords={
+ "ru": [
+  "Приглашения",
+  "Приглашения в игру",
+  "Заявки в друзья",
+  "Нет приглашений"
+ ],
+ "en": [
+  "Invitations",
+  "Game invites",
+  "Friend requests",
+  "No invitations"
+ ],
+ "uz": [
+  "Takliflar",
+  "O‘yinga takliflar",
+  "Do‘stlik so‘rovlari",
+  "Takliflar yo‘q"
+ ],
+ "uk": [
+  "Запрошення",
+  "Запрошення до гри",
+  "Запити на дружбу",
+  "Немає запрошень"
+ ],
+ "he": [
+  "הזמנות",
+  "הזמנות למשחק",
+  "בקשות חברות",
+  "אין הזמנות"
+ ],
+ "ar": [
+  "الدعوات",
+  "دعوات اللعب",
+  "طلبات الصداقة",
+  "لا توجد دعوات"
+ ],
+ "fr": [
+  "Invitations",
+  "Invitations à jouer",
+  "Demandes d’amitié",
+  "Aucune invitation"
+ ],
+ "de": [
+  "Einladungen",
+  "Spieleinladungen",
+  "Freundschaftsanfragen",
+  "Keine Einladungen"
+ ],
+ "es": [
+  "Invitaciones",
+  "Invitaciones a jugar",
+  "Solicitudes de amistad",
+  "Sin invitaciones"
+ ],
+ "it": [
+  "Inviti",
+  "Inviti a giocare",
+  "Richieste di amicizia",
+  "Nessun invito"
+ ],
+ "pt": [
+  "Convites",
+  "Convites para jogar",
+  "Pedidos de amizade",
+  "Sem convites"
+ ],
+ "tr": [
+  "Davetler",
+  "Oyun davetleri",
+  "Arkadaşlık istekleri",
+  "Davet yok"
+ ],
+ "zh": [
+  "邀请",
+  "游戏邀请",
+  "好友请求",
+  "暂无邀请"
+ ],
+ "ja": [
+  "招待",
+  "ゲームへの招待",
+  "フレンド申請",
+  "招待はありません"
+ ],
+ "ko": [
+  "초대",
+  "게임 초대",
+  "친구 요청",
+  "초대가 없습니다"
+ ],
+ "hi": [
+  "निमंत्रण",
+  "खेल के निमंत्रण",
+  "दोस्ती के अनुरोध",
+  "कोई निमंत्रण नहीं"
+ ],
+ "kk": [
+  "Шақырулар",
+  "Ойынға шақырулар",
+  "Достық сұраулары",
+  "Шақыру жоқ"
+ ],
+ "ky": [
+  "Чакыруулар",
+  "Оюнга чакыруулар",
+  "Достук өтүнүчтөрү",
+  "Чакыруу жок"
+ ],
+ "tg": [
+  "Даъватҳо",
+  "Даъватҳо ба бозӣ",
+  "Дархостҳои дӯстӣ",
+  "Даъват нест"
+ ],
+ "az": [
+  "Dəvətlər",
+  "Oyun dəvətləri",
+  "Dostluq sorğuları",
+  "Dəvət yoxdur"
+ ],
+ "hy": [
+  "Հրավերներ",
+  "Խաղի հրավերներ",
+  "Ընկերության հայտեր",
+  "Հրավերներ չկան"
+ ],
+ "ka": [
+  "მოწვევები",
+  "თამაშის მოწვევები",
+  "მეგობრობის თხოვნები",
+  "მოწვევები არ არის"
+ ],
+ "be": [
+  "Запрашэнні",
+  "Запрашэнні ў гульню",
+  "Запыты ў сябры",
+  "Запрашэнняў няма"
+ ],
+ "pl": [
+  "Zaproszenia",
+  "Zaproszenia do gry",
+  "Zaproszenia do znajomych",
+  "Brak zaproszeń"
+ ],
+ "nl": [
+  "Uitnodigingen",
+  "Speluitnodigingen",
+  "Vriendschapsverzoeken",
+  "Geen uitnodigingen"
+ ],
+ "sv": [
+  "Inbjudningar",
+  "Spelinbjudningar",
+  "Vänförfrågningar",
+  "Inga inbjudningar"
+ ],
+ "no": [
+  "Invitasjoner",
+  "Spillinvitasjoner",
+  "Venneforespørsler",
+  "Ingen invitasjoner"
+ ],
+ "fi": [
+  "Kutsut",
+  "Pelikutsut",
+  "Kaveripyynnöt",
+  "Ei kutsuja"
+ ],
+ "da": [
+  "Invitationer",
+  "Spilinvitationer",
+  "Venneanmodninger",
+  "Ingen invitationer"
+ ],
+ "el": [
+  "Προσκλήσεις",
+  "Προσκλήσεις για παιχνίδι",
+  "Αιτήματα φιλίας",
+  "Δεν υπάρχουν προσκλήσεις"
+ ],
+ "cs": [
+  "Pozvánky",
+  "Pozvánky do hry",
+  "Žádosti o přátelství",
+  "Žádné pozvánky"
+ ],
+ "sk": [
+  "Pozvánky",
+  "Pozvánky do hry",
+  "Žiadosti o priateľstvo",
+  "Žiadne pozvánky"
+ ],
+ "hu": [
+  "Meghívók",
+  "Játékmeghívók",
+  "Barátkérelmek",
+  "Nincsenek meghívók"
+ ],
+ "ro": [
+  "Invitații",
+  "Invitații la joc",
+  "Cereri de prietenie",
+  "Nicio invitație"
+ ],
+ "bg": [
+  "Покани",
+  "Покани за игра",
+  "Покани за приятелство",
+  "Няма покани"
+ ],
+ "sr": [
+  "Позиви",
+  "Позиви за игру",
+  "Захтеви за пријатељство",
+  "Нема позива"
+ ],
+ "hr": [
+  "Pozivnice",
+  "Pozivi za igru",
+  "Zahtjevi za prijateljstvo",
+  "Nema pozivnica"
+ ],
+ "lt": [
+  "Kvietimai",
+  "Kvietimai žaisti",
+  "Draugystės prašymai",
+  "Kvietimų nėra"
+ ],
+ "lv": [
+  "Uzaicinājumi",
+  "Spēles uzaicinājumi",
+  "Draudzības pieprasījumi",
+  "Nav uzaicinājumu"
+ ],
+ "et": [
+  "Kutsed",
+  "Mängukutsed",
+  "Sõbrakutsed",
+  "Kutseid pole"
+ ],
+ "th": [
+  "คำเชิญ",
+  "คำเชิญเล่นเกม",
+  "คำขอเป็นเพื่อน",
+  "ไม่มีคำเชิญ"
+ ],
+ "vi": [
+  "Lời mời",
+  "Lời mời chơi",
+  "Lời mời kết bạn",
+  "Không có lời mời"
+ ],
+ "id": [
+  "Undangan",
+  "Undangan bermain",
+  "Permintaan pertemanan",
+  "Tidak ada undangan"
+ ],
+ "ms": [
+  "Jemputan",
+  "Jemputan bermain",
+  "Permintaan rakan",
+  "Tiada jemputan"
+ ],
+ "fa": [
+  "دعوت‌ها",
+  "دعوت به بازی",
+  "درخواست‌های دوستی",
+  "دعوتی نیست"
+ ],
+ "ur": [
+  "دعوتیں",
+  "کھیل کی دعوتیں",
+  "دوستی کی درخواستیں",
+  "کوئی دعوت نہیں"
+ ],
+ "bn": [
+  "আমন্ত্রণ",
+  "খেলার আমন্ত্রণ",
+  "বন্ধুত্বের অনুরোধ",
+  "কোনো আমন্ত্রণ নেই"
+ ],
+ "sw": [
+  "Mialiko",
+  "Mialiko ya kucheza",
+  "Maombi ya urafiki",
+  "Hakuna mialiko"
+ ],
+ "mn": [
+  "Урилга",
+  "Тоглох урилга",
+  "Найзын хүсэлт",
+  "Урилга байхгүй"
+ ],
+ "is": [
+  "Boð",
+  "Leikboð",
+  "Vinabeiðnir",
+  "Engin boð"
+ ]
+}[localeCode]
+const invitePrefsKey='coinsInvitePrefsV1'
+let invitePrefs=[true,true],inviteTimer,expanded=false
+const responding=new Set(),inviteErrors=new Set()
+let seenInvites=new Set()
+function readInvitePrefs(){
+  try{const prefs=JSON.parse(localStorage.getItem(invitePrefsKey));invitePrefs=[prefs?.[0]!==false,prefs?.[1]!==false]}catch{}
+}
+readInvitePrefs()
+function inviteSettings(){
+  const area=document.createElement('span');area.id='invitePrefs'
+  for(const i of [0,1]){
+    const line=document.createElement('label'),toggle=document.createElement('input')
+    toggle.type='checkbox';toggle.setAttribute('role','switch');toggle.checked=invitePrefs[i]
+    toggle.onchange=()=>{
+      invitePrefs[i]=toggle.checked
+      try{localStorage.setItem(invitePrefsKey,JSON.stringify(invitePrefs))}catch{}
+      checkInbox()
+    }
+    line.append((i?'🤝 ':'🎮 ')+inviteWords[i+1],toggle);area.append(line)
+  }
+  $('#modal p').append(area)
+}
+const tray=document.createElement('aside')
+tray.id='inviteTray';tray.dir=rtlGame?'rtl':'ltr';tray.setAttribute('aria-label',inviteWords[0])
+tray.innerHTML='<div id="inviteBox" hidden><div id="inviteHead"><strong></strong><button type="button">✕</button></div><div id="inviteList"></div></div><button id="inviteBell" type="button" aria-controls="inviteBox" aria-expanded="false"><span aria-hidden="true">🔔</span><b hidden></b></button>'
+$('main').append(tray)
+const inviteBox=$('#inviteBox'),bell=$('#inviteBell'),inviteList=$('#inviteList'),badgeCount=$('#inviteBell b')
+$('#inviteHead strong').textContent=inviteWords[0]
+$('#inviteHead button').setAttribute('aria-label',words[42]);bell.title=inviteWords[0]
+function expandInbox(open){
+  expanded=open;inviteBox.hidden=!open;bell.setAttribute('aria-expanded',String(open))
+}
+bell.onclick=()=>expandInbox(!expanded)
+$('#inviteHead button').onclick=()=>{expandInbox(false);bell.focus()}
+tray.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();expandInbox(false);bell.focus()}}
+window.addEventListener('storage',e=>{
+  if(e.key!==invitePrefsKey)return
+  readInvitePrefs();document.querySelectorAll('#invitePrefs input').forEach((el,i)=>el.checked=invitePrefs[i]);checkInbox()
+})
+function expiresAt(v){return v.at+(friendKind(v)===1?friendLife:90000)}
+function invitationRow(v){
+  const friend=friendKind(v)===1
+  const entry=document.createElement('div');entry.className='inviteRow'
+  const title=document.createElement('small'),nick=document.createElement('bdi')
+  title.textContent=(friend?'🤝 ':'🎮 ')+inviteWords[friend?2:1];nick.textContent='@'+v.nick
+  entry.append(title,nick)
+  for(const yes of [true,false]){
+    const button=document.createElement('button');button.type='button';button.textContent=words[yes?204:205]
+    button.disabled=responding.has(v.token);button.onclick=()=>answerInvite(v,yes);entry.append(button)
+  }
+  if(inviteErrors.has(v.token)){
+    const error=document.createElement('small');error.textContent=words[223];entry.append(error)
+  }
+  return entry
 }
 function checkInbox(){
-  if((mode!=='menu' && !(mode==='info' && ($('#joinCode')||$('#palList'))))||room||promptToken||!profile?.identity)return
-  const item=incoming.find(v=>v.at+(friendKind(v)?friendLife:90000)>serverTime())
-  if(!item)return
-  promptToken=item.token
-  if(friendKind(item)===1)return friendRequest(item)
-  const reply=yes=>{
-    if(promptToken!==item.token)return
-    clearTimeout(promptTimer);promptToken=''
-    incoming=incoming.filter(v=>v.token!==item.token)
-    if(yes&&item.at+90000>serverTime())connectRoom(item.token,item.nick)
-    else {cloudAPI.d.remove(item.ref).catch(()=>{});show('menu')}
-  }
-  dialog('info',(words[200]),((localeCode==='es'?'¡':'')+"<b dir=\"auto\" id=\"inviteSender\"></b> "+words[201]+"<br>"+words[202]+"<br>"+words[203]), [(words[204]),()=>reply(true)],[(words[205]),()=>reply(false)])
-  $('#inviteSender').textContent='@'+item.nick
-  promptTimer=setTimeout(closePrompt,Math.max(0,item.at+90000-serverTime()))
+  clearTimeout(inviteTimer)
+  const visible=!room&&(mode==='menu'||(mode==='info'&&!!$('#modal p :is(#joinCode,#palList,#palStatus)')))
+  tray.hidden=!visible
+  if(!visible){expandInbox(false);return}
+  const now=serverTime()
+  const active=incoming.filter(v=>expiresAt(v)>now&&invitePrefs[friendKind(v)===1?1:0]).sort((a,b)=>b.at-a.at)
+  const fresh=active.some(v=>!seenInvites.has(v.token))
+  seenInvites=new Set(active.map(v=>v.token))
+  const scroll=inviteList.scrollTop
+  inviteList.replaceChildren(...active.map(invitationRow))
+  if(!active.length)inviteList.textContent=inviteWords[3]
+  badgeCount.hidden=!active.length;badgeCount.textContent=String(active.length)
+  bell.setAttribute('aria-label',inviteWords[0]+' · '+active.length)
+  if(fresh)expandInbox(true)
+  inviteList.scrollTop=fresh?0:scroll
+  if(active.length)inviteTimer=setTimeout(checkInbox,Math.max(20,Math.min(...active.map(expiresAt))-now+10))
 }
+async function answerInvite(v,yes){
+  const owner=profile
+  if(room||!owner?.identity||!identityActive(owner)||responding.has(v.token)||!incoming.includes(v)||expiresAt(v)<=serverTime())return checkInbox()
+  const kind=friendKind(v)
+  if(!invitePrefs[kind===1?1:0])return checkInbox()
+  if(!kind&&yes){
+    incoming=incoming.filter(x=>x.token!==v.token);expandInbox(false);friendIntent=false
+    connectRoom(v.token,v.nick);return
+  }
+  responding.add(v.token);inviteErrors.delete(v.token);checkInbox()
+  try{
+    if(kind===1){
+      const reply=sendNote(v.nick,friendCode(yes?2:3,v.token.slice(6)))
+      if(yes)await reply;else await reply.catch(()=>{})
+      if(!identityActive(owner))return
+      if(yes)rememberFriend(v)
+    }
+    if(incoming.some(x=>x.token===v.token)&&identityActive(owner))await cloudAPI.d.remove(v.ref)
+    if(identityActive(owner))incoming=incoming.filter(x=>x.token!==v.token)
+  }catch{if(identityActive(owner))inviteErrors.add(v.token)}
+  finally{responding.delete(v.token);checkInbox()}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // Only game nicknames and preset icons cross the invitation channel.
 const friendLife=7*86400000
@@ -2168,24 +2566,24 @@ function receiveFriendReply(v){
   if(friendKind(v)===2)rememberFriend(v);else markPending(v.nick,null)
   cloudAPI.d.remove(v.ref).catch(()=>{})
 }
-function friendRequest(v){
-  const owner=profile
-  let busy=false
-  async function respond(yes){
-    if(busy||promptToken!==v.token||!identityActive(owner))return
-    busy=true
-    try{
-      if(yes){await sendNote(v.nick,friendCode(2,v.token.slice(6)));if(!identityActive(owner))return;rememberFriend(v)}
-      else await sendNote(v.nick,friendCode(3,v.token.slice(6))).catch(()=>{})
-      await cloudAPI.d.remove(v.ref)
-      if(identityActive(owner)&&promptToken===v.token)closePrompt()
-      if(yes&&identityActive(owner)&&mode==='menu')friendsMenu()
-    }catch{busy=false;if($('#requestError'))$('#requestError').textContent=words[223]}
-  }
-  dialog('info','🤝 '+social[3],'<b dir="auto" id="inviteSender"></b><br><small id="requestError" role="status"></small>',[words[204],()=>respond(true)],[words[205],()=>respond(false)])
-  $('#inviteSender').textContent=friendIcon(v)+' @'+v.nick
-  promptTimer=setTimeout(closePrompt,Math.max(0,v.at+friendLife-serverTime()))
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function signedFor(destination){
   if(!profile?.google||!cloudUser){
     dialog('info',destination==='list'?words[206]:social[0],signInMessages[localeCode],[words[19],()=>{friendIntent=destination;googleMenu()}],home)
@@ -2416,6 +2814,35 @@ function applyState(m) {
   items=m.items.map(([k,x,y])=>({k,x,y}))
   return true
 }
+
+accountStyle.textContent+=`
+#inviteTray{position:absolute;right:max(2cqw,12px);bottom:max(2cqw,14px,env(safe-area-inset-bottom));z-index:8;font:700 16px/1.25 'Trebuchet MS',Arial;color:white}
+#inviteTray [hidden],#inviteTray[hidden]{display:none!important}
+#inviteBell{position:relative;display:grid;place-items:center;width:clamp(48px,5.5cqw,68px);aspect-ratio:1;border:3px solid #ffe990;border-radius:50%;font-size:clamp(24px,3cqw,34px);padding:0;background:linear-gradient(#2471ba,#073772);box-shadow:0 4px #082f60,0 6px 9px #06244e55,inset 0 2px #7ccaff}
+#inviteBell b{position:absolute;top:-6px;right:-6px;min-width:24px;padding:2px 5px;border:2px solid #fff5cb;background:#e93752;border-radius:20px;font:bold 14px/1.2 Arial}
+#inviteBox{position:absolute;bottom:calc(100% + 13px);right:0;width:min(340px,92cqw);max-height:calc(min(90dvh,55cqw) - 80px);display:flex;flex-direction:column;border-radius:20px;border:3px solid #ffdf72;box-shadow:0 5px #133765,0 10px 24px #08234666;background:linear-gradient(#17579e,#092d63);overflow:hidden}
+#inviteHead{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:19px;color:#ffe77b;background:#092d63aa;padding:8px 12px;text-align:start}
+#inviteHead button{border:1px solid #91ceff;border-radius:50%;width:34px;height:34px;flex:none;padding:0;font-size:16px}
+#inviteList{padding:14px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#ffce40 #0c346d;text-align:center;color:#d7f4ff}
+.inviteRow{display:grid;grid-template-columns:1fr 1fr;gap:7px 9px;text-align:start;padding:10px 0 14px}
+.inviteRow:first-child{padding-top:0}.inviteRow:last-child{padding-bottom:4px}.inviteRow+.inviteRow{border-top:1px solid #73beec66}
+.inviteRow small,.inviteRow bdi{grid-column:1/-1;overflow-wrap:anywhere}.inviteRow bdi{font-size:18px;color:white}.inviteRow small{color:#99ecff;font-size:14px}
+.inviteRow button{min-width:0;padding:9px 4px;border:2px solid #9fd9ff;font:bold 14px/1.14 Arial;overflow-wrap:anywhere;border-radius:1.5em;box-shadow:0 3px #062859}
+.inviteRow button:first-of-type{background:linear-gradient(#ffec69,#ffaf08);border-color:#fff6b2;color:#753206;text-shadow:none;box-shadow:0 3px #b05909}
+.inviteRow button:disabled{opacity:.6}
+#modal #invitePrefs{display:grid;gap:2px;margin:12px auto 0;max-width:430px;background:#062653a8;border:1px solid #72caff75;border-radius:16px;padding:3px 12px;text-align:start}
+#modal #invitePrefs label{display:flex;align-items:center;justify-content:space-between;min-height:44px;gap:12px;font:bold clamp(14px,1.5cqw,18px)/1.2 Arial;cursor:pointer}
+#modal #invitePrefs label+label{border-top:1px solid #88bfff44}
+#modal #invitePrefs input{appearance:none;flex:none;cursor:pointer;width:48px;height:27px;display:block;margin:0;padding:2px;border-radius:18px;border:2px solid #a2bdd8;background:#41597c;transition:background .15s}
+#modal #invitePrefs input:checked{background:#029581;border-color:#8affda}
+#modal #invitePrefs input:before{content:'';display:block;width:19px;height:19px;background:white;border-radius:50%;box-shadow:0 2px 3px #06224977;transition:transform .15s}
+#modal #invitePrefs input:checked:before{transform:translateX(21px)}
+#modal[dir=rtl] #invitePrefs input:checked:before{transform:translateX(-21px)}
+#modal #invitePrefs input:focus-visible{outline:3px solid #ffdb50;outline-offset:2px}
+@media(orientation:portrait) and (max-width:1100px){#inviteBox{max-height:65dvh}#inviteTray{right:4vw;bottom:max(3vh,env(safe-area-inset-bottom))}}
+`
+checkInbox()
+
 function onlinePause(stopped) {
   room.dir=0
   if(stopped)dialog('pause',(words[181]),results(),[(words[185]),pause],home)
